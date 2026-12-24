@@ -1,0 +1,46 @@
+// İşler: elle yapılan küçük hareketler. Her iş, saniyeye göre bir duruş verir.
+// Duruş: egil çömelme 0..1, on öne eğilme (radyan), ac ayak açıklığı, el1 yakın el, el2 uzak el { g: yere göre nokta, w: ağırlık }
+import { BOY, PM } from './yuru.js';
+const YUM = u => u * u * (3 - 2 * u), kes = u => Math.max(0, Math.min(1, u)), ara = (a, b, u) => Array.isArray(a) ? a.map((q, i) => q + (b[i] - q) * u) : a + (b - a) * u;
+export const YERCEK = 9.81 * PM / BOY; // figür ölçüsünde yerçekimi
+// ara kareler: [saniye, { alan: değer }]
+export function kareler(t, K) { const o = {}; for (const ad of new Set(K.flatMap(k => Object.keys(k[1])))) { const L = K.filter(k => ad in k[1]); let i = 0; while (i < L.length - 1 && L[i + 1][0] <= t) i++; const a = L[i], b = L[i + 1]; o[ad] = !b || t <= a[0] ? a[1][ad] : ara(a[1][ad], b[1][ad], YUM(kes((t - a[0]) / (b[0] - a[0])))); } return o; }
+const durus = (q, o = {}) => ({ egil: q.egil || 0, on: q.on || 0, ac: q.ac || 0, el1: q.h1 ? { g: q.h1, w: q.w1 ?? 1 } : null, el2: q.h2 ? { g: q.h2, w: q.w2 ?? 1 } : null, ...o });
+// serbest düşen ve bir kez seken kütük
+export function dusus(t, a, b) { const h = Math.max(1, b[1] - a[1]), T = Math.sqrt(2 * h / YERCEK); if (t <= 0) return [...a, 0]; if (t < T) { const u = t / T; return [a[0] + (b[0] - a[0]) * u * .8, a[1] + .5 * YERCEK * t * t, u * 1.1]; } const s = t - T, V = Math.sqrt(2 * YERCEK * h) * .2, Ts = 2 * V / YERCEK, u = kes(s / .22); return [a[0] + (b[0] - a[0]) * (.8 + .2 * YUM(u)), b[1] - (s < Ts ? V * s - .5 * YERCEK * s * s : 0), 1.1 + .5 * YUM(u)]; }
+
+/* odun almak: hedefler, yığındaki kütüklerin yeri. Dördünü tek tek kola dizer. */
+const TUR = .74; export const ODUN_SURE = n => n * TUR + .3;
+export const odunAl = hedefler => t => { const i = Math.min(hedefler.length - 1, Math.floor(t / TUR)), u = t - i * TUR, h = hedefler[i], al = kes((-h[1] - 12) / 30), eg = .95 - al * .55, on = .82 - al * .3;
+  if (t > hedefler.length * TUR) return durus({ egil: .06, on: -.06, ac: .4 }, { n: hedefler.length, alinan: hedefler.length });
+  const q = kareler(u, [[0, { egil: .12, on: .05, w1: 0 }], [.3, { egil: eg, on, w1: 1 }], [.4, { egil: eg, on, w1: 1 }], [TUR, { egil: .1, on: 0, w1: 0 }]]); return durus({ ...q, h1: h, ac: 1 }, { n: i + (u > .62 ? 1 : 0), alinan: i + (u > .36 ? 1 : 0), elde: u > .36 && u <= .62 ? 1 : 0 }); };
+
+/* odunu yere bırakıp birini ateşe atmak. yer: yığın yerleri, od: ateşin yeri */
+export const BIRAK = { cok: .62, at: 2.02, dus: 2.46, son: 3.5 };
+export const odunBirak = (yer, od) => t => { const B = BIRAK, ust = yer[3];
+  const q = kareler(t, [[0, { egil: .05, on: -.06, ac: .5, w1: 0, w2: 0, h1: [36, -22], h2: [30, -20] }], [B.cok, { egil: 1, on: .74, ac: 1, w1: 1, w2: 1 }], [1.12, { egil: 1, on: .78, w1: 1, w2: 1, h1: [40, -22], h2: [30, -14] }], [1.36, { egil: 1, on: .84, h1: [ust[0], ust[1] - 2], w2: .4 }], [1.8, { egil: .3, on: -.12, h1: [2, -52], h2: [18, -46], w2: .8 }], [B.at, { egil: .22, on: .34, h1: [40, -58], h2: [6, -50] }], [2.3, { egil: .1, on: .22, h1: [34, -46], h2: [6, -52], w1: .9, w2: .6 }],
+    [2.62, { egil: 0, on: .06, ac: .4, h1: [22, -66], h2: [22, -60], w1: 1, w2: 1 }], [2.8, { h1: [22, -61], h2: [22, -65] }], [2.98, { h1: [22, -67], h2: [22, -60] }], [3.14, { h1: [22, -61], h2: [22, -65], w1: 1, w2: 1 }], [B.son, { on: 0, ac: 0, w1: 0, w2: 0 }]]);
+  const L = []; if (t > B.cok) for (let i = 0; i < 4; i++) { const s = t - B.cok - i * .11; if (s < 0) L.push([KUCAK[i][0] + 12, KUCAK[i][1] + 52, 0]); else if (i === 3 && t > 1.36) { if (t >= B.at) { const w = (t - B.at) / (B.dus - B.at); if (w < 1) L.push([41 + (od[0] - 41) * w, -58 + (od[1] + 58) * w - 26 * 4 * w * (1 - w) * .6, 1.6 + w * 4]); } } else L.push(dusus(s, [KUCAK[i][0] + 12, KUCAK[i][1] + 52], yer[i])); }
+  return durus(q, { n: t < B.cok ? 4 : 0, kutuk: L, elde: t > 1.36 && t < B.at ? 1 : 0, bitti: t > B.cok }); };
+export const KUCAK = [[17, -73], [27.5, -72.5], [21.5, -82.5], [32, -81]]; // kollardaki yerler
+
+/* yük bağlamak: u 0..1. Üç asılma, sonra düğüm. */
+export const cekis = u => { const k = Math.min(3, u / .25), i = Math.floor(k), w = k - i; return Math.min(1, (i + (i < 3 ? YUM(kes((w - .38) / .5)) : 0)) / 3); };
+export const bagla = u => { if (u < .75) { const k = u / .25, i = Math.floor(k), w = k - i, r = i % 2, q = kareler(w, [[0, { egil: .16, on: -.1, a: [16, -66], b: [24, -76] }], [.36, { egil: .06, on: .2, a: [33, -88], b: [22, -72] }], [.86, { egil: .42, on: -.36, a: [12, -62], b: [20, -64] }], [1, { egil: .34, on: -.28, a: [14, -64], b: [22, -70] }]]); return durus({ ...q, ac: 1.15, h1: r ? q.b : q.a, h2: r ? q.a : q.b }, { ip: 1 }); }
+  const w = (u - .75) / .25, a = w * 15; return durus({ egil: .14, on: .12, ac: .8, h1: [30 + Math.cos(a) * 5, -68 + Math.sin(a) * 5], h2: [31 - Math.cos(a) * 5, -69 - Math.sin(a) * 4] }, { ip: 2 }); };
+export const yukVur = t => durus(kareler(t, [[0, { on: .12, w1: 0, h1: [34, -84] }], [.22, { w1: 1, h1: [27, -88] }], [.34, { h1: [36, -80] }], [.5, { h1: [28, -87] }], [.62, { h1: [36, -80], on: .14 }], [.95, { on: 0, w1: 0 }]]));
+
+/* uyuyan çocuğu kucağa almak ve eşeğe bindirmek */
+export const cocukAl = t => { const q = kareler(t, [[0, { egil: 0, on: 0, ac: .3, w1: 0, w2: 0, h1: [34, -14], h2: [30, -16], kal: 1 }], [.75, { egil: 1, on: .62, ac: 1, w1: 1, w2: 1, kal: 0 }], [1.15, { egil: 1, on: .66, kal: 0 }], [2.15, { egil: .05, on: -.09, ac: .4, w1: 0, w2: 0, kal: 1 }]]); return durus(q, { kaldir: q.kal, dev: kes((t - .55) / .55) }); };
+export const COCUK = { al: 1.12, alSon: 2.25, bin: 1.25, binSon: 3.1 };
+export const cocukBindir = t => { const q = kareler(t, [[0, { egil: .05, on: -.08, ac: .4, ile: 0, dik: 0, w1: 0, w2: 0, h1: [44, -84], h2: [40, -82] }], [.5, { egil: .2, on: -.12, ac: .8 }], [COCUK.bin, { egil: 0, on: .24, ile: 1, dik: 1 }], [1.3, { w1: 1, w2: 1 }], [1.7, { on: .2, h1: [40, -92], h2: [34, -74] }], [2.1, { h1: [34, -76], h2: [30, -72] }], [2.45, { h1: [38, -94], w2: .4 }], [2.65, { h1: [36, -88] }], [COCUK.binSon, { on: 0, ac: 0, w1: 0, w2: 0 }]]); return durus(q, { ile: q.ile, dik: q.dik }); };
+
+/* kepenek: çıkarmak, uzatmak, giymek, omuza örtmek. kep 0 elde asılı, 1 omuzda */
+export const soyun = t => { const q = kareler(t, [[0, { kep: 1, on: 0, w1: 0, w2: 0, h1: [10, -94], h2: [8, -95] }], [.35, { w1: 1, w2: 1, on: .1, kep: 1 }], [1.05, { kep: 0, on: .05, h1: [30, -78], h2: [24, -80], ac: .4 }]]); return durus(q, { kep: q.kep }); };
+export const uzat = (t, s = 1.2) => { const q = kareler(t, [[0, { on: 0, w1: 0, h1: [36, -74] }], [.4, { on: .1, w1: 1 }], [s - .4, { on: .1, w1: 1 }], [s, { on: 0, w1: 0 }]]); return durus(q); };
+export const giyin = t => { const q = kareler(t, [[0, { kep: 0, w1: 1, w2: 1, on: .08, h1: [35, -78], h2: [30, -80], ac: .4 }], [.3, { kep: 0, on: 0, h1: [28, -76], h2: [22, -78] }], [1.05, { kep: 1, on: -.08, h1: [12, -96], h2: [2, -98] }], [1.45, { on: .04, h1: [14, -82], h2: [10, -84] }], [1.8, { on: 0, w1: 0, w2: 0 }]]); return durus(q, { kep: q.kep }); };
+export const ort = t => { const q = kareler(t, [[0, { egil: 0, on: .04, w1: 1, w2: 1, h1: [28, -74], h2: [24, -76], ac: .4 }], [.7, { egil: .75, on: .5, h1: [36, -44], h2: [30, -42], ac: 1 }], [1.15, { egil: .8, on: .52, h1: [34, -36], h2: [30, -34] }], [1.5, { egil: .7, on: .45, h1: [36, -42], h2: [28, -34] }], [2.2, { egil: 0, on: 0, ac: 0, w1: 0, w2: 0 }]]); return durus(q, { kep: t < 1 ? 0 : undefined }); };
+
+/* sürekli işler */
+export const oksa = t => durus({ egil: .92, on: .42, ac: .8, h1: [30 + Math.sin(t * 2.3) * 5, -21 + Math.cos(t * 2.3) * 1.6], h2: [22, -20], w2: .8 });
+export const sakli = () => durus({ egil: .9, on: .55, ac: .7, h1: [22, -24], h2: [20, -22], w1: .8, w2: .8 });
