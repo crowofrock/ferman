@@ -66,21 +66,23 @@ async function resim(ad) { // resmin sonu başına bağlanır: fazladan boyanan 
 }
 export async function sahneKur(ad, ilerleme = () => {}) { if (GRUP === ad) return; GRUP = ad; for (const q of L.splice(0)) { sah.remove(q.e); q.t.dispose(); q.e.material.dispose(); q.e.geometry.dispose(); } M.yerSec(ad); const l = SAHNE[ad]; for (let i = 0; i < l.length; i++) { const c = await resim(l[i][0]); if (GRUP !== ad) return; katman(c, l[i]); ilerleme((i + 1) / l.length); } }
 /* ---- akan su: boyanan yatağın altında durur. Köpük, sığ yeri ve taşların çevresini gösterir ---- */
-const suT = (() => { const { d, W, N } = M.suHarita(), t = new THREE.DataTexture(d, W, N); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })(), suU = { hr: { value: suT }, sx: { value: 0 }, kab: { value: 0 }, dlg: { value: -99 } };
-const suE = levha(GEN, H, 3.9, `uniform sampler2D hr; uniform float sx,kab,dlg;
+const suT = (() => { const { d, W, N } = M.suHarita(), t = new THREE.DataTexture(d, W, N); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })(), suU = { hr: { value: suT }, sx: { value: 0 }, kab: { value: 0 }, dlg: { value: -99 }, ak: { value: new THREE.Vector4() }, dl3: { value: new THREE.Vector3() } }; let akis = 0, akT = 0; // akış her karede eklenir: su kabarınca hızlanır, ileri geri sıçramaz
+const suAk = () => { akis += Math.max(0, Math.min(2, S.t - akT)) * (1 + (S.su || 0) * .3); akT = S.t; const f = k => akis * k % 1, y = k => akis * k % (Math.PI * 2); suU.ak.value.set(f(.115), f(.34), f(.80), f(1.5)); suU.dl3.value.set(y(.21), y(1.7), y(1.4)); };
+const suE = levha(GEN, H, 3.9, `uniform sampler2D hr; uniform float sx,kab,dlg; uniform vec4 ak; uniform vec3 dl3; float D(float x,float y,float ek,float e){ return clamp(.5+((N(vec2(x+y*e,y+ek))+N(vec2(x*1.13+.37-y*e,y+.5+ek)))*.5-.5)*1.38,0.,1.); } // iki eğik leke: köşesiz
   void main(){ vec2 p=vec2(sx+v.x*${GEN}.,(1.-v.y)*${H}.); vec2 dl=(vec2(N(p*.008),N(p*.009+.4))-.5)*7.; vec4 h=texture2D(hr,(p+dl-vec2(${M.SUH.x}.,${M.SUH.y}.))/vec2(${M.SUH.w}.,${M.SUH.h}.)); if(h.a<.03||p.y<${M.SUH.y}.) discard;
-    float pr=(p.y-${M.SUU - 40}.)/${M.H - M.SUU + 40}.; float Z=1./(pr*1.05+.17),X=(p.x-2400.+330.*smoothstep(0.,.5,pr))*(.42+Z*.58); float t=z*(1.+kab*.25);
-    float a=N(vec2(X*.00085+.05*sin(t*.21),Z*.62+t*.115)),b=N(vec2(X*.0021+.31,Z*2.3+t*.34)),c=N(vec2(X*.0058+.7,Z*6.4+t*.80)),d=N(vec2(X*.0125,Z*14.+t*1.5)); // büyük leke, dalga, darbe, kırıntı
-    float w=a*.30+b*.30+c*.40; float cr=exp(-pow((p.y+10.*sin(p.x*.011)+(N(p*.004)-.5)*46.-dlg)/(9.+34.*pr),2.)); float kop=clamp(h.r*(.85+.5*kab)+kab*.16+cr*.95,0.,1.),der=h.g; float kiy=h.b;
+    float pr=(p.y-${M.SUU - 40}.)/${M.H - M.SUU + 40}.; float Z=1./(pr*1.05+.17),X=(p.x-2400.+330.*smoothstep(0.,.5,pr))*(.42+Z*.58);
+    Z+=(N(vec2(p.x*.0011+.4,Z*.5+ak.x))-.5)*.16+(N(vec2(p.x*.0034+.1,Z*1.3+ak.y))-.5)*.05; X+=(N(vec2(X*.0031+.2,Z*1.9+ak.y))-.5)*170.+(N(vec2(X*.009+.6,Z*5.+ak.z))-.5)*46.; float a=D(X*.00085+.05*sin(dl3.x),Z*.62,ak.x,.16),b=D(X*.0021+.31,Z*2.3,ak.y,.13),c=N(vec2(X*.0058+.7,Z*6.4+ak.z)),d=N(vec2(X*.0125,Z*14.+ak.w)); // büyük leke, dalga, darbe, kırıntı
+    float w=a*.30+b*.30+c*.40; float cy=p.y+14.*sin(p.x*.0072+1.)*(.4+pr)+(N(p*vec2(.0021,.0011)+.2)-.5)*150.*(.3+pr)-dlg,ck=.25+1.1*smoothstep(.36,.62,N(vec2(p.x*.0026+.7,sin(dl3.x)*.05+.5))),cr=exp(-pow(cy/(8.+26.*pr),2.))*ck,sir=smoothstep(-70.*pr-26.,0.,cy)*smoothstep(70.*pr+20.,0.,cy); float kop=clamp(h.r*(.85+.5*kab)+kab*.09+cr*.62,0.,1.),der=h.g; float kiy=h.b;
     vec3 koyu=vec3(.165,.375,.430),orta=vec3(.300,.540,.570),acik=vec3(.53,.735,.725),kpk=vec3(.965,.95,.89);
     vec3 r=mix(koyu,orta,smoothstep(.405,.475,w)); r=mix(r,acik,smoothstep(.53,.575,w)*mix(.9,.5,der));
+    r=mix(r,cy<0.?acik:koyu*.86,sir*(cy<0.?.42:.5)*(.55+.45*smoothstep(.4,.6,b))); // önü koyu, sırtı aydınlık
     float yan=smoothstep(.47,.58,a*.6+b*.4); vec3 gok=mix(g2,g3,.35)/max(isik,vec3(.25)); r=mix(r,min(gok,vec3(1.1)),yan*mix(.16,.46,der)*(.55+.45*smoothstep(.2,.7,1.-pr))); // düz akan yer göğü yansıtır
     r*=mix(1.,.80,der*smoothstep(.45,.3,b)); // derin yerde koyu yarıklar
     vec3 cak=mix(vec3(.50,.43,.37),vec3(.70,.60,.48),smoothstep(.42,.6,N(p*vec2(.011,.026)))); r=mix(mix(cak*vec3(.72,.86,.86),r,.45),r,smoothstep(.0,.62,kiy+.12)); // kıyıda dip görünür
-    float durgun=N(vec2(X*.0044,Z*3.1+.10*sin(t*1.7+X*.01))); float q=mix(c,durgun,.45)*.62+d*.38; // yerinde duran dalga: taşlığın üstünde köpük kırılır
+    float durgun=N(vec2(X*.0044,Z*3.1+.10*sin(dl3.y+X*.01))); float q=mix(c,durgun,.45)*.62+d*.38; // yerinde duran dalga: taşlığın üstünde köpük kırılır
     float f=smoothstep(.70-kop*.30,.755-kop*.27,q)*smoothstep(.05,.35,kop+.04); f=max(f,smoothstep(.665,.70,q)*.5*(1.-der*.6)); float fg=smoothstep(.60-kop*.28,.66-kop*.26,q+.03)*smoothstep(.1,.4,kop);
     r=mix(r,vec3(.60,.75,.74),fg*.62); r=mix(r,kpk,f*(.72+.28*kop));
-    float kc=smoothstep(.0,.05,h.a-.03)*smoothstep(.20,.05,kiy+.09*(b-.5)-.02*sin(t*1.4+p.y*.03)); r=mix(r,kpk*.97,kc*.55*smoothstep(.40,.60,c)); // kıyıya vuran ince köpük
+    float kc=smoothstep(.0,.05,h.a-.03)*smoothstep(.20,.05,kiy+.09*(b-.5)-.02*sin(dl3.z+p.y*.03)); r=mix(r,kpk*.97,kc*.55*smoothstep(.40,.60,c)); // kıyıya vuran ince köpük
     vec3 at=ates(vec2(p.x,p.y),1.6)*(.5+1.2*smoothstep(.48,.62,q)); r=bitir(r,at);
     float gx=abs(v.x*${GEN}.-gun.x); float pk=smoothstep(.655,.70,d*.55+c*.45)*(1.-f); r+=gc*gun.z*pk*exp(-gx/520.)*.62*smoothstep(1.,.25,pr); // güneş pulları
     float ax=abs(v.x*${GEN}.-ay.x); r+=vec3(.62,.70,.80)*ay.w*(smoothstep(.55,.64,c*.6+d*.4)*exp(-ax/(90.+pr*170.))*.75+f*.10);
@@ -150,6 +152,6 @@ export function kare(dt) {
   S.t += dt; U.z.value = S.t % 4000; if (!S.az) U.kayma.value = Math.floor(S.t * 6) * .137; isikla(); U.pus.value += (S.pus - U.pus.value) * Math.min(1, dt * .5 + (dt ? 0 : 1)); U.kar.value = S.karalt;
   const o = S.od; atesE.visible = !!o && o.g > .02; if (o) { U.od.value.set(o.x, o.y - 30, 430 * (.7 + .3 * o.g), o.g * alev(S.t) * (1.12 - U.isik.value.y * .75)); atesE.position.set(o.x - S.kx - AW / 2, -(o.y - AH + 60), 0); atesE.material.uniforms.guc.value = o.g; } else U.od.value.w = 0;
   S.zoom += (S.zh * (S.zt || 1) - S.zoom) * (1 - Math.exp(-2.2 * dt)); kam.zoom = S.zoom; const w = S.GW / 2, h = (kam.top - kam.bottom) / 2, sx = w * (1 - 1 / S.zoom), sy = h * (1 - 1 / S.zoom), kl = (x, a) => Math.max(-a, Math.min(a, x)); kam.position.x = kl(S.zx - S.kx - w, sx); kam.position.y = kl(-S.zy + h - kam.top, sy); kam.updateProjectionMatrix(); kam.updateMatrixWorld();
-  for (const q of L) q.off.value = S.kx * q.hiz + S.t * q.es; suE.visible = GRUP === 'dere'; suU.sx.value = S.kx; suU.kab.value = S.su || 0; suU.dlg.value = S.dalga ?? -99; kuslar(); if (S.t - son > 1 / 30 || S.t < son || dt === 0) { son = S.t; figur(); } fe.position.x = fe.userData.sol - S.kx; ren.render(sah, kam);
+  for (const q of L) q.off.value = S.kx * q.hiz + S.t * q.es; suE.visible = GRUP === 'dere'; suAk(); suU.sx.value = S.kx; suU.kab.value = S.su || 0; suU.dlg.value = S.dalga ?? -99; kuslar(); if (S.t - son > 1 / 30 || S.t < son || dt === 0) { son = S.t; figur(); } fe.position.x = fe.userData.sol - S.kx; ren.render(sah, kam);
 }
 export async function hazirla(cz, ad, ilerleme) { cizer = cz; figurKat(); boyut(); addEventListener('resize', boyut); await sahneKur(ad, ilerleme); return { ren, sah, kam, L }; }
