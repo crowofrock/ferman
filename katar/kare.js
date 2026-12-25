@@ -2,6 +2,7 @@
 import * as THREE from '../lib/three.module.min.js';
 import * as M from './manzara.js';
 import { rng, hex } from './firca.js';
+import { turnalar } from './kus.js';
 const H = M.H, bek = () => new Promise(r => setTimeout(r)), GEN = 3000;
 // od: ateşin yeri ve gücü. gun: 0 şafak, .5 öğle, .9 gün batımı, 1 alaca, 1.2 gece
 export const S = { kx: 1000, GW: 1920, t: 0, gun: .35, zoom: 1, zh: 1, zx: 0, zy: 0, az: false, isk: 0, od: null, pus: 0, kus: -1, karalt: 0, su: 0 };
@@ -49,13 +50,14 @@ function katman(cv, q) {
   e.position.y = -(o.dy || 0); L.push({ e, hiz, off, es: o.es || 0, t });
 }
 // ad: [boyayan, en, sona bağlansın mı]
-const RESIM = { bulut: [M.bulut, 3400], tul: [M.tul, 3000], dag: [M.buyukDag, 3400], uzak: [M.uzakTepe, 3900], orta: [M.ortaTepe, 5000], yakin: [M.yakinSirt, M.YOL], on: [M.onPlan, 5600, 1], ova: [M.ovaOrta, 4200], kyer: [M.kislakYer, M.KIS], gark: [M.gecitArka, 3600], gyer: [M.gecitYer, M.GEC], dark: [M.dereArka, 3600], dyer: [M.dereYer, M.DER] };
+const RESIM = { bulut: [M.bulut, 3400], tul: [M.tul, 3000], dag: [M.buyukDag, 3400], uzak: [M.uzakTepe, 3900], orta: [M.ortaTepe, 5000], yakin: [M.yakinSirt, M.YOL], on: [M.onPlan, 5600, 1], ova: [M.ovaOrta, 4200], kyer: [M.kislakYer, M.KIS], gark: [M.gecitArka, 3600], gyer: [M.gecitYer, M.GEC], dark: [M.dereArka, 3600], dyer: [M.dereYer, M.DER], karka: [M.koyArka, 4000], koyer: [M.koyYer, M.KOYW] };
 const GOK = [['tul', .012, -2, { bulut: 1, es: 2.6, a: .8 }], ['bulut', .03, -1, { bulut: 1, es: 6.5 }]];
 const SAHNE = {
   yol: [...GOK, ['dag', .07, 1, { golge: .4, olcek: .8, sis: [.86, .87, .86, .55], dalga: 4, dy: 96 }], ['uzak', .16, 2, { golge: .55, sis: [.85, .88, .84, .6], dy: 48 }], ['orta', .36, 3, { golge: .75, sis: [.84, .88, .78, .36], dy: 26 }], ['yakin', 1, 4, { golge: .8 }], ['on', 1.55, 6, { golge: .4, salla: 5 }]],
   kislak: [...GOK, ['dag', .05, 1, { golge: .3, sis: [.85, .87, .88, .8], dalga: 4, dy: 236 }], ['ova', .34, 3, { golge: .5, sis: [.86, .87, .8, .34] }], ['kyer', 1, 4, { golge: .3 }], ['on', 1.5, 6, { golge: .3, salla: 5, dy: 60 }]],
   gecit: [...GOK, ['dag', .06, 1, { golge: .3, sis: [.8, .85, .9, .5], dy: 60 }], ['gark', .42, 3, { golge: .4, sis: [.78, .83, .88, .4] }], ['gyer', 1, 4, { golge: .3 }], ['on', 1.55, 6, { golge: .3, salla: 4, dy: 40 }]],
   dere: [...GOK, ['dag', .06, 1, { golge: .35, sis: [.84, .87, .88, .5], dalga: 4, dy: 40 }], ['dark', .4, 3, { golge: .5, sis: [.82, .87, .84, .42] }], ['dyer', 1, 4, { golge: .45 }], ['on', 1.6, 6, { golge: .3, salla: 5, dy: 128 }]],
+  koy: [...GOK, ['dag', .05, 1, { golge: .35, sis: [.85, .88, .88, .62], dalga: 4, dy: 118 }], ['karka', .34, 3, { golge: .6, sis: [.85, .88, .8, .36] }], ['koyer', 1, 4, { golge: .45 }], ['on', 1.55, 6, { golge: .3, salla: 5, dy: 92 }]],
 };
 const YENI = new URLSearchParams(location.search).get('boya');
 async function resim(ad) { // resmin sonu başına bağlanır: fazladan boyanan uç, baştaki parçanın üstünde erir
@@ -115,21 +117,22 @@ function figur() { const sol = S.kx + S.GW / 2 - FW / 2; fe.userData.sol = sol; 
 const AW = 460, AH = 660, atesE = levha(AW, AH, 5.4, `uniform float guc;
   float dil(vec2 p,float x0,float H,float w,float ev,float eg){ float h=p.y/H; if(h<-.2||h>1.) return 0.; float k=clamp(h,0.,1.); // tek bir alev dili: dibi dolgun, ucu kıvrık
     float kiv=(N(vec2(p.y*.0036-z*.60+ev,ev*1.7))-.5)*34.*k+(N(vec2(p.y*.0105-z*1.15+ev*2.,ev))-.5)*17.*k; float x=p.x-x0*(1.-k*.55)-eg*k*k-kiv; float en=w*pow(1.-clamp(h,0.,.999),.72)*(.62+1.05*k*(1.-k))+.01; return max(0.,1.-abs(x)/en)*smoothstep(1.,.86,h)*smoothstep(.6,3.2,en); }
-  void main(){ vec2 p=vec2((v.x-.5)*${AW}.,v.y*${AH}.-60.); float nf=.5+.5*sin(z*9.4+N(vec2(z*.11,.2))*9.); float eg=(N(vec2(z*.045,.7))-.5)*52.+14.; // rüzgâr alevi yatırır
-    float s=0.,o=0.; for(int i=0;i<7;i++){ float f=float(i),q=fract(sin(f*12.9)*437.5),m=f-3.; float ny=N(vec2(z*(.19+q*.11),f*.137)); float H=(128.-abs(m)*19.)*(.42+.82*ny+.08*nf)*(.42+.58*guc); float d=dil(p,m*11.5+(ny-.5)*13.,H,(21.-abs(m)*1.5)*(.55+.45*guc),f*.313+q,eg); s+=d*d; o=max(o,d); }
+  void main(){ vec2 p=vec2((v.x-.5)*${AW}.,v.y*${AH}.-60.); float kz=smoothstep(0.,.32,guc); float nf=.5+.5*sin(z*9.4+N(vec2(z*.11,.2))*9.); float eg=(N(vec2(z*.045,.7))-.5)*52.+14.; // rüzgâr alevi yatırır
+    float s=0.,o=0.; for(int i=0;i<7;i++){ float f=float(i),q=fract(sin(f*12.9)*437.5),m=f-3.; float ny=N(vec2(z*(.19+q*.11),f*.137)); float H=(128.-abs(m)*19.)*(.42+.82*ny+.08*nf)*(.42+.58*guc)*mix(.24,1.,kz); float d=dil(p,m*11.5+(ny-.5)*13.,H,(21.-abs(m)*1.5)*(.55+.45*guc),f*.313+q,eg); s+=d*d; o=max(o,d); }
     // kopan diller: tepeden ayrılır, yükselir, söner
     for(int i=0;i<3;i++){ float f=float(i),c=z*(.95+f*.13)+f*.37,u=fract(c),q=fract(sin(floor(c)*7.1+f)*91.7); vec2 m=vec2((q-.5)*26.+eg*(1.+u*.8),84.+q*22.+u*62.); vec2 e=p-m; e.x-=(N(vec2(p.y*.01-z*.9,f))-.5)*20.; float d=1.-length(e*vec2(1./(8.*(1.-u)+1.),1./(19.*(1.-u*.6))))-(1.-guc); o=max(o,d*(1.-u)*.75); }
     s=mix(o,sqrt(s)*.8,.62); float gr=N(vec2(p.x*.013,p.y*.006-z*.8)); s+=(gr-.5)*.30*smoothstep(.0,.3,s); float yk0=clamp(p.y/125.,0.,1.); s*=smoothstep(-9.,3.,p.y+N(vec2(p.x*.03,z*.1))*8.-p.x*p.x*.003);
-    vec3 r=mix(vec3(.93,.34,.09),vec3(1.,.55,.15),smoothstep(.10,.34,s)); r=mix(r,vec3(1.,.77,.33),smoothstep(.32,.56,s-yk0*.12)); r=mix(r,vec3(1.,.93,.66),smoothstep(.60,.92,s-yk0*.34)); r*=1.+(N(p*.017+z*.2)-.5)*.10;
+    vec3 r=mix(vec3(.93,.34,.09),vec3(1.,.55,.15),smoothstep(.10,.34,s)); r=mix(r,vec3(1.,.77,.33),smoothstep(.32,.56,s-yk0*.12)); r=mix(r,vec3(1.,.93,.66),smoothstep(.60,.92,s-yk0*.34)); r*=1.+(N(p*.017+z*.2)-.5)*.10; r=mix(r*vec3(.74,.36,.30),r,kz); // sönmeye yüz tutan ateşte yalnız köz kalır
     float al=smoothstep(.03,.27,s)*mix(.96,.80,yk0)*smoothstep(0.,.12,guc); r=bez(r);
     // duman: soğudukça genişler, rüzgârla yatar
     float yk=(p.y-70.)/480.; float dx=p.x-eg*1.2-yk*yk*92.-(N(vec2(p.y*.002-z*.075,.3))-.5)*110.*yk; float du=0.; if(yk>0.&&yk<1.){ float k=N(vec2(dx*.004+.2,p.y*.0032-z*.13))*.65+N(vec2(dx*.011,p.y*.008-z*.2))*.35; du=smoothstep(.36,.75,k)*exp(-pow(dx/(20.+yk*82.),2.))*smoothstep(0.,.22,yk)*smoothstep(1.,.45,yk)*.34*guc; }
     vec3 dr=mix(vec3(.80,.78,.80)*(isik*.9+.06),vec3(.95,.55,.3),exp(-yk*7.)*.55);
     float hd=length((p-vec2(0.,40.))*vec2(1.,.85)); vec3 hale=vec3(1.,.52,.18)*exp(-hd/70.)*.30*guc*(.9+.1*nf)*(1.25-isik.g*.75); // hava içinde hale
     gl_FragColor=vec4((dr*du)*(1.-al)+r*al+hale*(1.-al),al+du*(1.-al)); }`, { guc: { value: 0 } }); atesE.visible = false;
-/* ---- kuşlar ---- */
-const kc = document.createElement('canvas'); kc.width = 900; kc.height = 360; const kg = kc.getContext('2d'), kT = new THREE.CanvasTexture(kc); kT.premultiplyAlpha = true; const kE = levha(900, 360, .5, 'void main(){ vec4 c=texture2D(t,v); if(c.a<.01) discard; gl_FragColor=vec4(mix(g1,vec3(.12,.12,.2),.72)*c.a,c.a)*.9; }', { t: { value: kT } }); kE.visible = false; let kson = 0;
-function kuslar() { const u = S.kus < 0 ? 1 : (S.t - S.kus) / 46; kE.visible = u < 1; if (u >= 1 || S.t - kson < 1 / 18) return; kson = S.t; kE.position.set(-900 + u * (S.GW + 1000), -(150 - 90 * u), 0); kg.clearRect(0, 0, 900, 360); kg.lineCap = 'round'; kg.strokeStyle = '#000'; for (let i = 0; i < 17; i++) { const s = i % 2 ? 1 : -1, k = Math.ceil(i / 2), x = 780 - k * 62 + 9 * Math.sin(S.t * .5 + i), y = 170 + s * k * 15 + 7 * Math.sin(S.t * .7 + i * 1.7), b = 11, f = S.t * 6.6 + i * .8, a = Math.sin(f) * .62, a2 = Math.sin(f - .9) * .7; kg.lineWidth = 2.4; kg.beginPath(); kg.moveTo(x - 9, y + 1); kg.lineTo(x + 13, y - 1); kg.stroke(); for (const q of [-1, 1]) { const ex = x - 1 + q * 3.5, ey = y - Math.sin(a) * b - (q < 0 ? 1 : 0), ux = ex - 4 + q * 5, uy = ey - Math.sin(a2) * b * .95; kg.lineWidth = q > 0 ? 2.6 : 1.9; kg.beginPath(); kg.moveTo(x + 1, y); kg.quadraticCurveTo(ex, ey, ux, uy); kg.stroke(); } } kT.needsUpdate = true; }
+/* ---- kuşlar: göçen turnalar. Yönleri kafilenin yönüdür; kendi hızlarında geçip giderler, bir süre sonra yenileri gelir ---- */
+const KG = 860, KY2 = 330, kc = document.createElement('canvas'); kc.width = KG * 1.6; kc.height = KY2 * 1.6; const kg = kc.getContext('2d'), kT = new THREE.CanvasTexture(kc); kT.premultiplyAlpha = true; kT.generateMipmaps = false; kT.minFilter = THREE.LinearFilter;
+const kE = levha(KG, KY2, .5, `void main(){ vec2 p=v*vec2(${KG}.,${KY2}.); vec4 c=texture2D(t,v+(vec2(N(p*.05),N(p*.05+.4))-.5)*vec2(.0022,.0055)); if(c.a<.01) discard; vec3 r=c.rgb/c.a; r=mix(r*isik*.92,mix(g1,g2,.4),.30); gl_FragColor=vec4(bez(r)*c.a,c.a); }`, { t: { value: kT } }); kE.visible = false; let kson = 0;
+function kuslar() { const s = S.t - S.kus, u = s < 0 ? s : s % 118, x = -KG + u * 128 - (S.kx * .02) % 60; kE.visible = S.kus >= 0 && x > -KG && x < S.GW && S.gun < 1.02; if (!kE.visible) return; kE.position.set(x, -(96 - 1.2 * u), 0); if (S.t - kson < 1 / 40 && S.t >= kson) return; kson = S.t; kg.setTransform(1.6, 0, 0, 1.6, 0, 0); kg.clearRect(0, 0, KG, KY2); turnalar(kg, S.t % 5000, KG, KY2); kT.needsUpdate = true; }
 /* ---- son hava: güneşin göze dolan ışığı, kenar koyuluğu, sahne kararması ---- */
 levha(GEN, H, 9, `uniform float kar; void main(){ vec2 p=vec2(v.x*${GEN}.,(1.-v.y)*${H}.); float d=length(p-gun.xy); vec2 y=normalize(p-gun.xy+.01); float a=atan(y.y,y.x); float hz=N(vec2(a*.9+z*.004,.2))*N(vec2(a*2.3-z*.006,.7)); float s=gun.z*(exp(-d/420.)*.10+smoothstep(.18,.5,hz)*exp(-d/760.)*.17*smoothstep(gun.y-20.,gun.y+190.,p.y)); vec2 q=vec2(p.x/GW-.5,p.y/${H}.-.5); float k=smoothstep(.34,.86,length(q*vec2(1.,.95)))*.36; k=1.-(1.-k)*(1.-kar); gl_FragColor=vec4(gc*s*(1.-kar)+vec3(.05,.035,.09)*k,k); }`, { kar: U.kar });
 /* ---- günün ışığı ---- */

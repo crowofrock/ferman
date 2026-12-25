@@ -1,0 +1,48 @@
+// Kuşlar: kanat üç boyutta hesaplanır, sonra resme düşürülür. Birim: tek kanadın boyu.
+// Kanadın inişi çıkışından uzundur; çıkarken bilekten kırılır ve kısalır. Gövde kanadın tersine hafifçe oynar.
+const PI = Math.PI, kes = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), kar = (a, b, t) => a + (b - a) * t, yum = u => u * u * (3 - 2 * u);
+const INIS = .57, dalga = u => { u -= Math.floor(u); return u < INIS ? Math.cos(PI * u / INIS) : -Math.cos(PI * (u - INIS) / (1 - INIS)); }, kirik = u => { u -= Math.floor(u); return u < INIS ? 0 : Math.sin(PI * (u - INIS) / (1 - INIS)); };
+// kanat duruşu. f: evre, su: süzülme 0..1, A: genlik
+export const kanat = (f, su = 0, A = .62) => { const a = dalga(f), b = dalga(f - .11), k = kirik(f); return { k1: kar(.12 + A * a, .10, su), k2: kar(.04 + A * 1.42 * b - .36 * k, -.05, su), kir: kar(k, .06, su), oynar: -a * .05 * (1 - su) }; };
+// tur: kanat eni (kök, bilek, uç), bilek yeri, gövde; renkler: örtü, uçuş tüyü, gövde, koyu
+export const TUR = {
+  turna: { en: [.31, .33, .17], bil: .46, kuy: -.40, gog: .30, r: .105, boyun: [[.30, .02], [.60, .035], [.80, .02]], gaga: .15, bacak: -.98, ort: '#b3b6c2', tuy: '#50505f', gov: '#a9adba', boy: '#4c4b58', bas: '#eee7dd' },
+  leylek: { en: [.33, .35, .19], bil: .46, kuy: -.36, gog: .30, r: .11, boyun: [[.30, .02], [.56, .03], [.72, .015]], gaga: .26, bacak: -.86, ort: '#f3ece0', tuy: '#37323f', gov: '#f3ece0', boy: '#f3ece0', bas: '#f3ece0', gagaR: '#c4553f', kuyR: '#efe6da' },
+  serce: { en: [.58, .54, .20], bil: .40, kuy: -.86, gog: .40, r: .20, boyun: [[.36, .04], [.50, .08]], gaga: .12, ort: '#8a6a50', tuy: '#57434a', gov: '#a98c74', boy: '#8d6c55', bas: '#7b5a48' } };
+export function kus(g, x, y, s, tur, d, o = {}) { // psi: gidiş yönü (0 sağa), eps: aşağıdan bakış, yat: yana yatış
+  const T = TUR[tur], psi = o.psi ?? .42, eps = o.eps ?? .34, yat = o.yat || 0, bk = o.bas || 0, cp = Math.cos(psi), sp = Math.sin(psi), ce = Math.cos(eps), se = Math.sin(eps), cy = Math.cos(yat), sy = Math.sin(yat), cb = Math.cos(bk), sb = Math.sin(bk);
+  const P = (a, b, c) => { const a1 = a * cb - b * sb, b1 = a * sb + b * cb, b2 = b1 * cy - c * sy, c2 = b1 * sy + c * cy, X = a1 * cp - c2 * sp, Z = a1 * sp + c2 * cp; return [x + X * s, y - ((b2 + d.oynar) * ce + Z * se) * s]; };
+  const yol = (L, c) => { g.fillStyle = c; g.beginPath(); L.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); }, cizgi = (L, c, w) => { g.strokeStyle = c; g.lineWidth = Math.max(.55, w * s); g.lineCap = g.lineJoin = 'round'; g.beginPath(); L.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
+  const kan = yn => { const kr = d.kir, L = 1 - .16 * kr, N = 9, on = [], ara = [], arka = []; for (let i = 0; i <= N; i++) { const u = i / N, w = T.bil, q = u <= w ? 0 : (u - w) / (1 - w), r1 = Math.min(u, w) * L, r2 = Math.max(0, u - w) * L * (1 - .12 * kr), a1 = d.k1, a2 = d.k2, yy = Math.sin(a1) * r1 + Math.sin(a2) * r2, zz = Math.cos(a1) * r1 + Math.cos(a2) * r2, ger = .10 * Math.sin(Math.min(1, u / w) * 1.57) - q * (.10 + .30 * kr) - q * q * .12, en = u <= w ? kar(T.en[0], T.en[1], u / w) : kar(T.en[1], T.en[2], q * q) * (1 - .25 * Math.max(0, q - .85) / .15);
+      const x0 = .12 + ger, dal = u > .5 && i % 2 ? .035 : 0; on.push(P(x0, yy, yn * zz)); ara.push(P(x0 - en * .46, yy + .012, yn * zz)); arka.push(P(x0 - en + dal, yy - .02 * q, yn * zz)); }
+    return { on, ara, arka }; };
+  const ciz = (yn, koyu) => { const k = kan(yn), ters = [...k.ara].reverse(); yol([...k.on, ...[...k.arka].reverse()], koyu ? koyult(T.tuy, .82) : T.tuy); yol([...k.on, ...ters], koyu ? koyult(T.ort, .74) : T.ort); if (!koyu && s > 13) cizgi(k.on, 'rgba(255,246,226,.42)', .022); };
+  ciz(-1, 1); // uzak kanat
+  if (T.bacak && !o.bacaksiz) cizgi([P(T.kuy * .5, -.05, 0), P(T.bacak, -.035, 0)], koyult(T.boy === T.gov ? '#b5503c' : T.boy, .95), .034);
+  const r = T.r, G = []; for (const [a, b] of [[T.kuy, .01], [T.kuy * .55, .062], [0, r], [T.gog * .7, r * .82], [T.gog + .04, r * .34]]) G.push([a, b]); yol([...G.map(([a, b]) => P(a, b, 0)), ...[...G].reverse().map(([a, b]) => P(a, -b * 1.12, 0))], T.gov);
+  yol([P(T.kuy * .7, .03, 0), P(T.kuy - (tur === 'serce' ? .10 : .15), .055, .07), P(T.kuy - (tur === 'serce' ? .10 : .15), -.03, -.07), P(T.kuy * .7, -.05, 0)], T.kuyR || T.tuy);
+  cizgi([P(T.gog * .75, 0, 0), ...T.boyun.map(([a, b]) => P(a, b, 0))], T.boy, tur === 'serce' ? .28 : .062); const [ba, bb] = T.boyun.at(-1); cizgi([P(ba - .03, bb, 0), P(ba + .03, bb, 0)], T.bas, tur === 'serce' ? .28 : .085); cizgi([P(ba + .06, bb - .005, 0), P(ba + .06 + T.gaga, bb - .02, 0)], T.gagaR || '#5a4a48', tur === 'serce' ? .08 : .032);
+  ciz(1, 0); }
+const KY = new Map(), koyult = (h, k) => { const a = h + k; let c = KY.get(a); if (!c) { const n = parseInt(h.slice(1), 16); c = `rgb(${(n >> 16) * k | 0},${(n >> 8 & 255) * k | 0},${Math.min(255, (n & 255) * (k + .10)) | 0})`; KY.set(a, c); } return c; };
+
+/* ---- turna katarı: öndeki yolu açar, arkadakiler onun kanadının dışında uçar ---- */
+export const KATAR = 15; const gurul = (i, k) => { const q = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return q - Math.floor(q); };
+export function turnalar(g, t, W, H) { for (let n = KATAR - 1; n >= 0; n--) { const yan = n % 2 ? 1 : -1, k = Math.ceil(n / 2), r = gurul(n, 1), z = t - k * .34, // öndekinin kıvrılışı arkaya gecikerek gelir
+    x = W - 78 - k * (yan > 0 ? 58 : 53) - 5 * Math.sin(z * .43 + r * 6) - 7 * r, y = H * .5 + yan * k * (yan > 0 ? 15 : 11.5) + 9 * Math.sin(z * .37) + 4 * Math.sin(z * .81 + r * 5), hiz = .37 * Math.cos(z * .37) * 9;
+    const c = (t * .083 + k * .035 + r * .06) % 1, su = yum(kes((c - .62) / .07)) * yum(kes((.86 - c) / .07)), f = t * (2.28 + .14 * (r - .5)) - k * .21 + r * .3, d = kanat(f, su, .60); kus(g, x, y - su * 2, 19.5 * (1 - .012 * k), 'turna', d, { psi: .40 + .10 * Math.sin(z * .37 + 1), eps: .36, bas: -hiz * .012, yat: .10 * Math.sin(z * .37 + .8) }); } }
+
+/* ---- serçeler: ekinden birlikte kalkar, kavis çizer, ileride konar. Birkaç çırpar, kanadını kapatıp düşer, yine çırpar ---- */
+export class Serceler {
+  constructor(n = 16) { this.L = Array.from({ length: n }, (_, i) => ({ i, r: gurul(i, 3), q: gurul(i, 5), p: gurul(i, 8) })); this.t0 = -99; }
+  kaldir(t, x0, y0, x1, y1, yuk = 210) { Object.assign(this, { t0: t, x0, y0, x1, y1, yuk, sure: 3.2 + Math.abs(x1 - x0) / 420 }); }
+  get ucuyor() { return this.t0 > -90; }
+  ciz(g, t) { const s0 = t - this.t0; if (s0 < 0 || s0 > this.sure + 1.6) { if (s0 > this.sure) this.t0 = -99; return; } const yn = Math.sign(this.x1 - this.x0) || 1;
+    for (const b of this.L) { const s = (s0 - b.r * .42) / this.sure; if (s <= 0 || s >= 1) continue; const yer = u => { const e = yum(kes(u * .86 + .07)), h = Math.sin(PI * Math.pow(u, .72)); return [this.x0 + (this.x1 - this.x0) * e + (b.q - .5) * 150 * (.35 + h) + 24 * Math.sin(u * 9 + b.i), this.y0 + (this.y1 - this.y0) * e - this.yuk * h * (.72 + .5 * b.p) + (b.r - .5) * 44 * h]; };
+      const c = (s0 * 2.7 + b.r * 7) % 1, ac = c < .62 || s < .12 ? 1 : 0, sek = ac ? -Math.sin(c / .62 * PI) * 5 : Math.sin((c - .62) / .38 * PI) * 5, [x, y] = yer(s), [x2, y2] = yer(Math.min(1, s + .012)), d = ac ? kanat(s0 * 13 + b.r * 9, 0, .95) : { k1: -1.25, k2: -1.35, kir: 1.4, oynar: 0 }; const bk = Math.atan2(y - y2, Math.abs(x2 - x) + 6); g.save(); g.translate(x, y + sek); g.scale(yn, 1); kus(g, 0, 0, 10.5 + b.p * 1.6, 'serce', d, { psi: .5, eps: .22, bas: kes(bk, -.7, .9) }); g.restore(); } } }
+
+/* ---- leylek: sıcak havada kanat çırpmadan döner; damda durur, gagasını takırdatır ---- */
+export function leylekDoner(g, t, x, y, R = 150, s = 24) { const a = t * .27, X = x + Math.cos(a) * R, Y = y + Math.sin(a) * R * .24, c = (t * .071) % 1, su = 1 - yum(kes((c - .8) / .04)) * yum(kes((.97 - c) / .04)); kus(g, X, Y, s * (1 + .12 * Math.sin(a)), 'leylek', kanat(t * 2.1, su, .5), { psi: a + PI / 2, eps: .5, yat: -.34 }); }
+export function leylekDurur(g, x, y, t, s = 1) { // iki ayak üstünde; arada bir başını geriye atıp takırdar
+  const c = (t * .055) % 1, tk = yum(kes((c - .70) / .05)) * yum(kes((.92 - c) / .05)), bas = -2.35 * tk, ac = tk > .9 ? .16 * Math.abs(Math.sin(t * 34)) : 0, nf = Math.sin(t * 1.3) * .5, bn = .10 * Math.sin(t * .4) * (1 - tk); g.save(); g.translate(x, y); g.scale(s, s); g.lineCap = g.lineJoin = 'round'; const cz = (L, c1, w) => { g.strokeStyle = c1; g.lineWidth = w; g.beginPath(); L.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); };
+  cz([[-1, -20], [-3, -10], [-2, 0]], '#a34a38', 1.7); cz([[3, -20], [4, -10], [4, 0]], '#c4553f', 1.8); g.fillStyle = '#f1e9dc'; g.beginPath(); g.moveTo(11, -30 - nf); g.quadraticCurveTo(12, -20, 2, -18); g.quadraticCurveTo(-10, -18, -20, -24); g.quadraticCurveTo(-8, -36, 4, -36 - nf); g.quadraticCurveTo(9, -35, 11, -30 - nf); g.fill(); g.fillStyle = '#37323f'; g.beginPath(); g.moveTo(-2, -24); g.quadraticCurveTo(-14, -21, -25, -20); g.quadraticCurveTo(-16, -29, -5, -31); g.fill(); g.strokeStyle = 'rgba(120,112,140,.4)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-8, -31); g.quadraticCurveTo(2, -30, 6, -24); g.stroke();
+  g.translate(9, -32 - nf); g.rotate(bas * .55 + bn); cz([[-1, 2], [3, -7], [2, -17]], '#f1e9dc', 5.2); g.translate(2, -19); g.rotate(bas * .45); g.fillStyle = '#f6efe4'; g.beginPath(); g.ellipse(1.5, 0, 4.6, 3.7, .1, 0, 7); g.fill(); g.fillStyle = '#2b2028'; g.beginPath(); g.arc(3, -.9, .85, 0, 7); g.fill(); g.fillStyle = '#c4553f'; for (const q of [-1, 1]) { g.save(); g.translate(5, .4); g.rotate(q * ac * .5 + .10); g.beginPath(); g.moveTo(0, q < 0 ? -1.7 : 0); g.lineTo(18, 0); g.lineTo(0, q < 0 ? 0 : 1.7); g.fill(); g.restore(); } g.restore(); return tk > .9; }

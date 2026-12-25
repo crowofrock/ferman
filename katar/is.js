@@ -67,3 +67,20 @@ export const KAPIS = { al: .62, son: 1.7 }; export const kapis = t => durus(kare
 export const SER = 1.7; export const ser = t => durus(kareler(t, [[0, { egil: .5, on: .4, ac: .7, w1: 0, w2: 0, h1: [32, -26], h2: [28, -24] }], [.35, { egil: .55, on: .45, w1: 1, w2: 1 }], [.95, { egil: 0, on: -.08, h1: [22, -118], h2: [14, -116] }], [1.3, { h1: [26, -112], h2: [16, -112], on: .04 }], [SER, { egil: 0, on: 0, ac: 0, w1: 0, w2: 0 }]]));
 // kulağını yere koymak
 export const dinleYer = t => { const u = YUM(kes(t / 1.1)); return durus({ egil: u, on: 1.22 * u, ac: 1.1 * u, h1: [40, -6], h2: [30, -5], w1: u, w2: u }); };
+
+/* ================= üçüncü gün ================= */
+// yatmış ekini kaldırmak: iki elle toplar, doğrultur, bırakır
+export const EKIN_T = 2.3; export const ekinKaldir = t => durus(kareler(t, [[0, { egil: 0, on: 0, ac: .3, w1: 0, w2: 0, h1: [36, -8], h2: [30, -6] }], [.55, { egil: .95, on: .6, ac: 1, w1: 1, w2: 1, h1: [40, -5], h2: [32, -4] }], [1.15, { egil: .72, on: .34, h1: [38, -30], h2: [33, -26] }], [1.55, { egil: .72, on: .34, h1: [38, -31], h2: [33, -27], w1: 1, w2: 1 }], [EKIN_T, { egil: 0, on: 0, ac: 0, w1: 0, w2: 0 }]]));
+export const canAl = t => durus(kareler(t, [[0, { egil: 0, on: 0, w1: 0, h1: [36, -4], ac: .3 }], [.5, { egil: .95, on: .62, w1: 1, ac: 1 }], [.75, { egil: .95, on: .62, h1: [36, -4] }], [1.5, { egil: 0, on: 0, ac: 0, h1: [25, -68], w1: 1 }]]), { esya: t > .68 ? 'can' : null });
+export const canTut = t => durus({ on: .03, h1: [25, -68 + Math.sin(t * .9)] }, { esya: 'can' });
+// hayvanı çevirmek: kollar açılır, bir iki sallanır
+export const KOV = .85; export const kov = t => durus(kareler(t, [[0, { on: 0, w1: 0, w2: 0, h1: [30, -70], h2: [26, -66] }], [.2, { on: .12, w1: 1, w2: 1, h1: [40, -92], h2: [34, -84] }], [.4, { h1: [42, -76], h2: [37, -70] }], [.6, { h1: [40, -92], h2: [35, -86], w1: 1, w2: 1 }], [KOV, { on: 0, w1: 0, w2: 0 }]]));
+// taş: çömelip almak, gövdeye yaslayıp taşımak, yerine koymak. Ağır taşta bel geriye gider.
+export const TAS_AL = 1.25; export const tasAl = (ad, ag = 1) => t => durus(kareler(t, [[0, { egil: 0, on: 0, ac: .4, w1: 0, w2: 0, h1: [36, -10], h2: [30, -8] }], [.5, { egil: .95, on: .55, ac: 1.1, w1: 1, w2: 1 }], [.68, { egil: .95, on: .5, h1: [36, -10], h2: [30, -8] }], [TAS_AL, { egil: .12 * ag, on: -.13 * ag, ac: .5, h1: [25, -54], h2: [21, -48] }]]), { esya: t > .6 ? ad : null });
+export const tasTut = (ad, ag = 1) => t => durus({ egil: .06 * ag, on: -.11 * ag, h1: [25, -54 + Math.sin(t * 2.1) * .7], h2: [21, -48] }, { esya: ad });
+export const TAS_KOY = { ver: .62, son: 1.15 }; export const tasKoy = (ad, y) => t => { const al = kes(1 - y / 52); return durus(kareler(t, [[0, { egil: .1, on: -.08, ac: .5, h1: [25, -54], h2: [21, -48], w1: 1, w2: 1 }], [.5, { egil: .72 * al, on: .22 + .3 * al, ac: 1, h1: [43, -14 - y * .82], h2: [38, -11 - y * .82] }], [TAS_KOY.ver, { egil: .74 * al, on: .24 + .3 * al, h1: [44, -12 - y * .82], h2: [39, -9 - y * .82], w1: 1, w2: 1 }], [TAS_KOY.son, { egil: 0, on: 0, ac: 0, w1: 0, w2: 0 }]]), { esya: t < TAS_KOY.ver ? ad : null }); };
+// kapı çalmak: üç vuruş
+export const CAL = 1.5; export const kapiCal = t => { const w = (t - .35) / .24, vur = w > 0 && w < 3 ? Math.pow(Math.abs(Math.sin(w * Math.PI)), .7) : 0; return durus({ ...kareler(t, [[0, { on: 0, w1: 0 }], [.3, { on: .06, w1: 1 }], [1.1, { on: .06, w1: 1 }], [CAL, { on: 0, w1: 0 }]]), h1: [30 + 9 * vur, -90] }); };
+export const cuvalTut = () => durus({ on: -.1, egil: .05, h1: [26, -56], h2: [22, -48] }, { esya: 'unc' });
+// ateşe toprak atmak. u 0..1, üç avuç
+export const toprakAt = u => { const w = u * 3, a = w - Math.floor(w); const q = kareler(a, [[0, { egil: .85, on: .5, h1: [26, -6], h2: [22, -5] }], [.35, { egil: .9, on: .55, h1: [28, -4], h2: [24, -3] }], [.62, { egil: .55, on: .3, h1: [38, -38], h2: [33, -34] }], [.78, { egil: .6, on: .45, h1: [48, -26], h2: [42, -22] }], [1, { egil: .85, on: .5, h1: [26, -6], h2: [22, -5] }]]); return durus({ ...q, ac: 1, w1: 1, w2: 1 }); };

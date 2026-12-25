@@ -45,6 +45,7 @@ export const GORUN = {
   cocukEsek: (g, p, c) => F.esek(g, p, { yuk: 'cocuk', koyu: 1, cocuk: !c?.bosCocuk, egim: (c?.egim || 0) + (c?.salla || 0) * Math.sin(p.t * 21) }), kazan: (g, p, c) => F.esek(g, p, { yuk: 'kazan', egim: (c?.egim || 0) + (c?.salla || 0) * Math.sin(p.t * 21) }),
   elifK: (g, p, c) => F.elifKepenek(g, p, { kat: c?.kat ?? 1 }), koylu: (g, p) => F.koylu(g, p),
   ismail2: (g, p) => F.erkek(g, p, { asker: 1, aba: '#5b6884', salvar: '#6a7488', bas: F.ciplakBas, corap: '#b98460', pabuc: '#5c3a34', sakal: null, biyik: '#4a3636' }),
+  musa: F.musa, huseyin: F.huseyin, fadime: F.fadime, emine: F.emine, hasan: F.hasan, elifSal: F.elifSal,
 };
 export const OTUR = {
   boran: (g, p) => F.oturan(g, p, { ust: '#6d7f74', alt: '#454a5c', kase: 1, bas: mavi, yuz: by }), boranK: (g, p) => F.oturan(g, p, { ust: '#6d7f74', alt: '#454a5c', kepenek: 1, bas: mavi, yuz: by }),
