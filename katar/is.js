@@ -84,3 +84,21 @@ export const CAL = 1.5; export const kapiCal = t => { const w = (t - .35) / .24,
 export const cuvalTut = () => durus({ on: -.1, egil: .05, h1: [26, -56], h2: [22, -48] }, { esya: 'unc' });
 // ateşe toprak atmak. u 0..1, üç avuç
 export const toprakAt = u => { const w = u * 3, a = w - Math.floor(w); const q = kareler(a, [[0, { egil: .85, on: .5, h1: [26, -6], h2: [22, -5] }], [.35, { egil: .9, on: .55, h1: [28, -4], h2: [24, -3] }], [.62, { egil: .55, on: .3, h1: [38, -38], h2: [33, -34] }], [.78, { egil: .6, on: .45, h1: [48, -26], h2: [42, -22] }], [1, { egil: .85, on: .5, h1: [26, -6], h2: [22, -5] }]]); return durus({ ...q, ac: 1, w1: 1, w2: 1 }); };
+
+/* ================= dördüncü gün ================= */
+// ağacın kabuğunu elle yoklamak, siste eli önde yürümek
+export const kabukTut = t => durus({ on: .1, h1: [35 + 1.6 * Math.sin(t * 1.3), -82 + 9 * Math.sin(t * .9)], h2: [30, -62 + 3 * Math.sin(t * 1.1)], w2: .8 });
+// köpeği yatırmak: çömelir, eli sırtında aşağı bastırır
+export const YATIR = 1.5; export const yatir = t => durus(kareler(t, [[0, { egil: 0, on: 0, ac: .3, w1: 0, h1: [34, -46] }], [.4, { egil: .7, on: .42, ac: .9, w1: 1, h1: [34, -44] }], [.95, { egil: .95, on: .5, h1: [35, -25] }], [1.25, { egil: .95, on: .5, h1: [35, -24], w1: 1 }], [YATIR, { egil: .5, on: .2, w1: 0 }]]));
+// at ya da eşeğin burnunu avuçlamak
+export const BURUN = 1.6; export const burun = y => t => durus(kareler(t, [[0, { on: 0, w1: 0, w2: 0, h1: [30, y + 6], h2: [22, y + 14] }], [.35, { on: .1, w1: 1, w2: 1, h1: [36, y], h2: [31, y + 13] }], [.75, { h1: [35, y + 3], h2: [31, y + 11] }], [1.2, { on: .1, h1: [36, y], h2: [31, y + 12], w1: 1, w2: 1 }], [BURUN, { on: 0, w1: 0, w2: 0 }]]));
+// torba takmak, çana yün doldurmak, şal örtmek: elindekini yerine koyar
+export const TAK = 1.8; export const tak = (ad, y, cok = 0) => t => durus(kareler(t, [[0, { egil: 0, on: 0, ac: .3, w1: 0, w2: 0, h1: [24, -64], h2: [20, -60] }], [.4, { egil: cok * .5, on: .05, w1: 1, w2: 1, h1: [26, -62], h2: [22, -58] }], [.85, { egil: cok, on: .12 + cok * .36, ac: .8, h1: [37, y], h2: [32, y + 5] }], [1.1, { h1: [34, y - 4], h2: [36, y + 3] }], [1.35, { egil: cok, on: .12 + cok * .36, h1: [37, y + 2], h2: [31, y], w1: 1, w2: 1 }], [TAK, { egil: 0, on: 0, ac: 0, w1: 0, w2: 0 }]]), { esya: t > .3 && t < 1.05 ? ad : null });
+// eski eşyayı yerden almak, taşımak, ağacın dibine bırakmak
+export const YUK_AL = 1.4; export const yukAl = ad => t => durus(kareler(t, [[0, { egil: 0, on: 0, ac: .4, w1: 0, w2: 0, h1: [38, -22], h2: [30, -20] }], [.5, { egil: .92, on: .5, ac: 1.1, w1: 1, w2: 1 }], [.72, { egil: .92, on: .48, h1: [38, -22], h2: [30, -20] }], [YUK_AL, { egil: .1, on: -.12, ac: .5, h1: [27, -58], h2: [21, -52] }]]), { esya: t > .62 ? 'y_' + ad : null });
+export const yukTut = ad => t => durus({ egil: .07, on: -.12, h1: [27, -58 + Math.sin(t * 2) * .7], h2: [21, -52] }, { esya: 'y_' + ad });
+export const YUK_BIRAK = { ver: .85, son: 1.6 }; export const yukBirak = ad => t => durus(kareler(t, [[0, { egil: .1, on: -.1, ac: .5, h1: [27, -58], h2: [21, -52], w1: 1, w2: 1 }], [.7, { egil: .92, on: .5, ac: 1.1, h1: [40, -22], h2: [32, -20] }], [YUK_BIRAK.ver, { egil: .92, on: .5, h1: [40, -20], h2: [32, -18], w1: 1, w2: 1 }], [1.1, { egil: .8, on: .4, h1: [36, -26], w1: .9, w2: .4 }], [YUK_BIRAK.son, { egil: 0, on: 0, ac: 0, w1: 0, w2: 0 }]]), { esya: t < YUK_BIRAK.ver ? 'y_' + ad : null });
+// çöken eşeği yularından kaldırmak. u 0..1
+export const kaldirEsek = u => { const w = u * 3, a = w - Math.floor(w), q = kareler(a, [[0, { egil: .28, on: .16, h1: [31, -48], h2: [26, -46] }], [.45, { egil: .22, on: -.3, h1: [20, -62], h2: [15, -58] }], [.75, { egil: .2, on: -.32, h1: [19, -64], h2: [14, -60] }], [1, { egil: .28, on: .16, h1: [31, -48], h2: [26, -46] }]]); return durus({ ...q, ac: 1.2 }); };
+export const fenerTut = t => durus({ on: .03, h1: [27, -78 + Math.sin(t * 1.4)] }, { esya: 'fener' });
+export const fenerKaldir = t => { const u = YUM(kes(t / .7)); return durus({ on: .05 + .06 * u, h1: [27 + 5 * u, -78 - 30 * u] }, { esya: 'fener' }); };

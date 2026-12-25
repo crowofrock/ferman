@@ -5,7 +5,7 @@ import { rng, hex } from './firca.js';
 import { turnalar } from './kus.js';
 const H = M.H, bek = () => new Promise(r => setTimeout(r)), GEN = 3000;
 // od: ateşin yeri ve gücü. gun: 0 şafak, .5 öğle, .9 gün batımı, 1 alaca, 1.2 gece
-export const S = { kx: 1000, GW: 1920, t: 0, gun: .35, zoom: 1, zh: 1, zx: 0, zy: 0, az: false, isk: 0, od: null, pus: 0, kus: -1, karalt: 0, su: 0 };
+export const S = { kx: 1000, GW: 1920, t: 0, gun: .35, zoom: 1, zh: 1, zx: 0, zy: 0, az: false, isk: 0, od: null, pus: 0, kus: -1, karalt: 0, su: 0, sis: 0, huz: 0, fen: [], acik: null };
 const ren = new THREE.WebGLRenderer({ canvas: document.querySelector('#resim'), antialias: false }); ren.outputColorSpace = THREE.LinearSRGBColorSpace;
 const sah = new THREE.Scene(), kam = new THREE.OrthographicCamera(0, 1920, 0, -H, -10, 10);
 const nz = (() => { const N = 256, d = new Uint8Array(N * N * 4), r = rng(3), per = (x, y, P, s) => { const h = (i, j) => { let q = Math.imul(((i % P) + P) % P + s, 374761393) + Math.imul(((j % P) + P) % P, 668265263) | 0; q = Math.imul(q ^ (q >>> 13), 1274126177); return ((q ^ (q >>> 16)) >>> 0) / 4294967296; }; const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); return h(i, j) * (1 - f) * (1 - g) + h(i + 1, j) * f * (1 - g) + h(i, j + 1) * (1 - f) * g + h(i + 1, j + 1) * f * g; };
@@ -50,13 +50,14 @@ function katman(cv, q) {
   e.position.y = -(o.dy || 0); L.push({ e, hiz, off, es: o.es || 0, t });
 }
 // ad: [boyayan, en, sona bağlansın mı]
-const RESIM = { bulut: [M.bulut, 3400], tul: [M.tul, 3000], dag: [M.buyukDag, 3400], uzak: [M.uzakTepe, 3900], orta: [M.ortaTepe, 5000], yakin: [M.yakinSirt, M.YOL], on: [M.onPlan, 5600, 1], ova: [M.ovaOrta, 4200], kyer: [M.kislakYer, M.KIS], gark: [M.gecitArka, 3600], gyer: [M.gecitYer, M.GEC], dark: [M.dereArka, 3600], dyer: [M.dereYer, M.DER], karka: [M.koyArka, 4000], koyer: [M.koyYer, M.KOYW] };
+const RESIM = { bulut: [M.bulut, 3400], tul: [M.tul, 3000], dag: [M.buyukDag, 3400], uzak: [M.uzakTepe, 3900], orta: [M.ortaTepe, 5000], yakin: [M.yakinSirt, M.YOL], on: [M.onPlan, 5600, 1], ova: [M.ovaOrta, 4200], kyer: [M.kislakYer, M.KIS], gark: [M.gecitArka, 3600], gyer: [M.gecitYer, M.GEC], dark: [M.dereArka, 3600], dyer: [M.dereYer, M.DER], karka: [M.koyArka, 4000], koyer: [M.koyYer, M.KOYW], ouzak: [M.ormanUzak, 3400], oark: [M.ormanArka, 4200], oyer: [M.ormanYer, M.ORM], oon: [M.ormanOn, 5600, 1] };
 const GOK = [['tul', .012, -2, { bulut: 1, es: 2.6, a: .8 }], ['bulut', .03, -1, { bulut: 1, es: 6.5 }]];
 const SAHNE = {
   yol: [...GOK, ['dag', .07, 1, { golge: .4, olcek: .8, sis: [.86, .87, .86, .55], dalga: 4, dy: 96 }], ['uzak', .16, 2, { golge: .55, sis: [.85, .88, .84, .6], dy: 48 }], ['orta', .36, 3, { golge: .75, sis: [.84, .88, .78, .36], dy: 26 }], ['yakin', 1, 4, { golge: .8 }], ['on', 1.55, 6, { golge: .4, salla: 5 }]],
   kislak: [...GOK, ['dag', .05, 1, { golge: .3, sis: [.85, .87, .88, .8], dalga: 4, dy: 236 }], ['ova', .34, 3, { golge: .5, sis: [.86, .87, .8, .34] }], ['kyer', 1, 4, { golge: .3 }], ['on', 1.5, 6, { golge: .3, salla: 5, dy: 60 }]],
   gecit: [...GOK, ['dag', .06, 1, { golge: .3, sis: [.8, .85, .9, .5], dy: 60 }], ['gark', .42, 3, { golge: .4, sis: [.78, .83, .88, .4] }], ['gyer', 1, 4, { golge: .3 }], ['on', 1.55, 6, { golge: .3, salla: 4, dy: 40 }]],
   dere: [...GOK, ['dag', .06, 1, { golge: .35, sis: [.84, .87, .88, .5], dalga: 4, dy: 40 }], ['dark', .4, 3, { golge: .5, sis: [.82, .87, .84, .42] }], ['dyer', 1, 4, { golge: .45 }], ['on', 1.6, 6, { golge: .3, salla: 5, dy: 128 }]],
+  orman: [...GOK, ['ouzak', .16, 2, { golge: .2, sis: [.80, .86, .86, .6], dalga: 4 }], ['oark', .44, 3, { golge: .5, olcek: 1.6, sis: [.78, .85, .83, .34] }], ['oyer', 1, 4, { golge: .55, olcek: 2.2 }], ['oon', 1.5, 6, { golge: .2 }]],
   koy: [...GOK, ['dag', .05, 1, { golge: .35, sis: [.85, .88, .88, .62], dalga: 4, dy: 118 }], ['karka', .34, 3, { golge: .6, sis: [.85, .88, .8, .36] }], ['koyer', 1, 4, { golge: .45 }], ['on', 1.55, 6, { golge: .3, salla: 5, dy: 92 }]],
 };
 const YENI = new URLSearchParams(location.search).get('boya');
@@ -91,6 +92,15 @@ const suE = levha(GEN, H, 3.9, `uniform sampler2D hr; uniform float sx,kab,dlg; 
     gl_FragColor=vec4(r*h.a,h.a); }`, suU); suE.visible = false;
 /* ---- pus: tepelerin arasında sürünen ince sis ---- */
 for (const [sira, y0, g] of [[2.5, 610, .8], [3.5, 720, .55]]) levha(GEN, H, sira, `void main(){ vec2 p=vec2(v.x*${GEN}.,(1.-v.y)*${H}.); float a=N(vec2(p.x*.0005+z*.0035,p.y*.0021)),b=N(vec2(p.x*.0016-z*.004,p.y*.005+.4)); float s=smoothstep(.34,.78,a*.7+b*.3)*exp(-pow((p.y-${y0}.)/92.,2.))*pus*${g}; if(s<.004) discard; vec3 r=mix(g3,vec3(.9),.18)*(.55+.45*isik.g); gl_FragColor=vec4(bez(r)*s,s); }`);
+/* ---- kalın orman sisi: beş düzlem. Fenerin ışığı sisin içinde dağılır, yürüyenin çevresi açık kalır ---- */
+const siU = { yog: { value: 0 }, kx: { value: 0 }, huz: { value: 0 }, fn: { value: Array.from({ length: 7 }, () => new THREE.Vector4()) }, ac: { value: new THREE.Vector4(0, 0, 200, 0) } }, siE = [];
+for (const [sira, par, g, alt, acr, fg] of [[2.6, .3, 1.25, 0, 0, .3], [3.6, .7, 1.25, .04, .2, .85], [4.6, 1, 1.02, .10, .72, 1.], [5.7, 1.12, .58, .22, 1., .5], [6.5, 1.5, .42, .36, .8, .15]]) siE.push(levha(GEN, H, sira, `uniform float yog,kx; uniform vec4 fn[7]; uniform vec4 ac; void main(){ vec2 p=vec2(v.x*${GEN}.,(1.-v.y)*${H}.); float x=p.x+kx*${par.toFixed(2)};
+  float a=N(vec2(x*.00042+z*.0032,p.y*.0009+${sira.toFixed(1)})),b=N(vec2(x*.0012-z*.0042,p.y*.0026+${(sira * .37).toFixed(2)})),c=N(vec2(x*.0034+z*.007,p.y*.0072+a)); float s=a*.52+b*.33+c*.15;
+  float y=p.y/${H}.; float yer=mix(1.,smoothstep(.05,.8,y),${alt.toFixed(2)}*2.)*(1.-.35*smoothstep(.82,1.,y)); float k=yog*${g.toFixed(2)}*yer*(.52+1.9*(s-.36)); vec2 q=p-ac.xy; float o=ac.w*${acr.toFixed(2)}*exp(-dot(q*vec2(1.,.92),q*vec2(1.,.92))/(ac.z*ac.z)); k*=1.-o*.94; k=clamp(k,0.,.97);
+  vec3 r=mix(vec3(.82,.86,.87),g3,.30)*(isik*.92+.06)*(.93+.16*(s-.4)+.10*(1.-y)); vec3 L=vec3(0.); for(int i=0;i<7;i++){ vec4 f=fn[i]; if(f.w>.001){ vec2 d=(p-f.xy); float e=dot(d,d); L+=vec3(1.,.66,.30)*f.w*(exp(-e/(f.z*f.z))*.17+exp(-e/(f.z*f.z*.06))*.42); } } L*=${fg.toFixed(2)}*(.7+.9*s); float la=clamp(L.r*.75,0.,.9)*min(1.,yog*1.6);
+  if(k+la<.004) discard; gl_FragColor=vec4(bez(r)*k+L*min(1.,yog*1.6),clamp(k+la*.35,0.,1.)); }`, siU));
+// güneş sisi delince: ağaçların arasından inen ışık
+siE.push(levha(GEN, H, 4.7, `uniform float huz,kx; void main(){ vec2 p=vec2(v.x*${GEN}.,(1.-v.y)*${H}.); float x=p.x+kx*.8+p.y*.62; float b=N(vec2(x*.0011,.3+z*.0016)),c=N(vec2(x*.0047+.2,.7-z*.002)); float s=smoothstep(.47,.72,b*.66+c*.34)*smoothstep(-.1,.18,p.y/${H}.)*smoothstep(.86,.42,p.y/${H}.)*huz; s*=.75+.5*N(vec2(p.x*.0016+z*.01,p.y*.003-z*.012)); if(s<.004) discard; gl_FragColor=vec4(mix(gc,vec3(1.,.95,.8),.4)*s*.34,s*.05); }`, siU));
 /* ---- figür tuvali: yalnız insanların geçtiği şerit. Gölge, figürün kendi biçiminden düşer ---- */
 const FW = 2960, FO = 1.5, FY = 505, FH = 480; let fg, fT, fe, son = -9; let cizer = () => {}; const TB = new Float32Array(FW), tbT = new THREE.DataTexture(TB, FW / 2, 1, THREE.RGFormat, THREE.FloatType); tbT.minFilter = tbT.magFilter = THREE.NearestFilter;
 function figurKat() {
@@ -153,6 +163,7 @@ export const dunya = (px, py) => { _v.set(px / innerWidth * 2 - 1, 1 - py / inne
 export const alev = t => 1 + .07 * Math.sin(t * 12.2) + .05 * Math.sin(t * 7.3 + 1) + .06 * Math.sin(t * 19.7 + 2) * Math.sin(t * 1.7); // ışığın titremesi
 export function kare(dt) {
   S.t += dt; U.z.value = S.t % 4000; if (!S.az) U.kayma.value = Math.floor(S.t * 6) * .137; isikla(); U.pus.value += (S.pus - U.pus.value) * Math.min(1, dt * .5 + (dt ? 0 : 1)); U.kar.value = S.karalt;
+  const sv = S.sis > .002 || siU.yog.value > .002 || S.huz > .002; for (const e of siE) e.visible = sv; if (sv) { const h = dt && S.karalt < .97 ? Math.min(1, dt * .8) : 1; siU.yog.value += (S.sis - siU.yog.value) * h; siU.huz.value += (S.huz - siU.huz.value) * h; siU.kx.value = S.kx; for (let i = 0; i < 7; i++) { const f = S.fen[i]; f ? siU.fn.value[i].set(f.x - S.kx, f.y, f.r || 190, f.g) : siU.fn.value[i].set(0, 0, 1, 0); } const a = S.acik, w = siU.ac.value; a ? w.set(a.x - S.kx, a.y, a.r, a.g ?? 1) : w.set(0, 0, 200, 0); }
   const o = S.od; atesE.visible = !!o && o.g > .02; if (o) { U.od.value.set(o.x, o.y - 30, 430 * (.7 + .3 * o.g), o.g * alev(S.t) * (1.12 - U.isik.value.y * .75)); atesE.position.set(o.x - S.kx - AW / 2, -(o.y - AH + 60), 0); atesE.material.uniforms.guc.value = o.g; } else U.od.value.w = 0;
   S.zoom += (S.zh * (S.zt || 1) - S.zoom) * (1 - Math.exp(-2.2 * dt)); kam.zoom = S.zoom; const w = S.GW / 2, h = (kam.top - kam.bottom) / 2, sx = w * (1 - 1 / S.zoom), sy = h * (1 - 1 / S.zoom), kl = (x, a) => Math.max(-a, Math.min(a, x)); kam.position.x = kl(S.zx - S.kx - w, sx); kam.position.y = kl(-S.zy + h - kam.top, sy); kam.updateProjectionMatrix(); kam.updateMatrixWorld();
   for (const q of L) q.off.value = S.kx * q.hiz + S.t * q.es; suE.visible = GRUP === 'dere'; suAk(); suU.sx.value = S.kx; suU.kab.value = S.su || 0; suU.dlg.value = S.dalga ?? -99; kuslar(); if (S.t - son > 1 / 30 || S.t < son || dt === 0) { son = S.t; figur(); } fe.position.x = fe.userData.sol - S.kx; ren.render(sah, kam);
