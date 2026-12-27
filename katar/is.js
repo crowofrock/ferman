@@ -140,3 +140,22 @@ export const DOLDUR = 2; export const doldur = t => durus(kareler(t, [[0, { egil
 export const helkeTut = t => durus({ egil: .04, on: -.07 + .01 * Math.sin(t * 2), h1: [15 + Math.sin(t * 5) * .8, -44] }, { esya: 'helke' });
 // höllük: çömelip toprağı elemek, sinide ısıtmak
 export const ele = u => { const a = u * 40; return durus({ egil: .92, on: .4, ac: 1, h1: [36 + 4 * Math.sin(a), -30], h2: [29 + 4 * Math.sin(a), -29] }, { esya: 'kap' }); };
+
+/* ================= yedinci gün ================= */
+// elini gözüne siper eder, hafif öne eğilir
+export const siperBak = t => durus({ egil: .12, on: .1 + .02 * Math.sin(t * .8), h1: [17, -103 + .6 * Math.sin(t * 1.3)], h2: [14, -58], w2: .5 });
+// iki elini açar, omuz hizasında tutar: tüfek yok
+export const elGoster = t => durus({ on: -.02, h1: [31, -96 + .8 * Math.sin(t * 1.6)], h2: [22, -98 + .8 * Math.sin(t * 1.4 + 1)] });
+// elini göğsüne koyar, başını eğer
+export const SELAM7 = 2; export const selamVer = t => durus(kareler(t, [[0, { on: 0, w1: 0, h1: [16, -80] }], [.4, { on: .16, w1: 1 }], [1.4, { on: .16, w1: 1 }], [SELAM7, { on: 0, w1: 0 }]]));
+// avucunu ağzına götürür: su
+export const suIste = t => { const k = Math.sin(kes((t - .3) / 1.4) * 3.1416); return durus({ egil: 0, on: .02 - .05 * k, h1: [30 - 14 * k, -70 - 28 * k], w1: kes(t / .3) * kes((2 - t) / .3) }); }; export const SU7 = 2;
+// eliyle yeri gösterir
+export const yerGoster = t => durus(kareler(t, [[0, { on: 0, w1: 0, h1: [30, -70], egil: 0 }], [.4, { on: .16, w1: 1, h1: [42, -58], egil: .12 }], [1.5, { on: .18, w1: 1, h1: [43, -56] }], [2, { on: 0, w1: 0, egil: 0 }]]));
+// iki elini yanağına koyar: uyku
+export const uykuGoster = t => durus(kareler(t, [[0, { on: 0, w1: 0, w2: 0, h1: [22, -92], h2: [17, -92] }], [.4, { on: .1, w1: 1, w2: 1, h1: [16, -99], h2: [12, -98] }], [1.5, { on: .12 }], [2, { on: 0, w1: 0, w2: 0 }]]));
+export const capaTut = t => durus({ on: .01, h1: [23, -70 + .5 * Math.sin(t * 1.2)] }, { esya: 'capa' });
+export const capaKaldir = t => { const u = YUM(kes(t / .35)); return durus({ on: -.06 * u, h1: [23 - 2 * u, -70 - 12 * u], h2: [28, -56 - 12 * u] }, { esya: 'capa' }); };
+export const elindeTut = ad => t => durus({ on: 0, h1: [27, -66 + .5 * Math.sin(t * 1.5)], h2: [24, -63] }, { esya: ad });
+export const VER7 = 1.7; export const ver7 = ad => t => durus(kareler(t, [[0, { on: 0, w1: 1, w2: 1, h1: [27, -66], h2: [24, -63] }], [.6, { on: .16, h1: [42, -72], h2: [38, -69] }], [1.15, { on: .16, h1: [42, -72], h2: [38, -69] }], [VER7, { on: 0, w1: 0, w2: 0, h1: [30, -68], h2: [26, -66] }]]), { esya: t < .85 ? ad : null });
+export const IC7 = 2.4; export const kaseIc = t => durus(kareler(t, [[0, { on: 0, w1: 1, w2: 1, h1: [27, -66], h2: [24, -63] }], [.6, { on: -.06, h1: [15, -94], h2: [12, -92] }], [1.6, { on: -.12, h1: [15, -97], h2: [12, -95] }], [IC7, { on: 0, h1: [27, -66], h2: [24, -63] }]]), { esya: 'kase7' });
