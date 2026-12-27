@@ -45,7 +45,7 @@ export const GORUN = {
   cocukEsek: (g, p, c) => F.esek(g, p, { yuk: 'cocuk', koyu: 1, cocuk: !c?.bosCocuk, torba: c?.torba, kulak: c?.urktu || c?.belirti, egim: (c?.egim || 0) + (c?.salla || 0) * Math.sin(p.t * 21) }), kazan: (g, p, c) => F.esek(g, p, { yuk: 'kazan', egim: (c?.egim || 0) + (c?.salla || 0) * Math.sin(p.t * 21) }),
   elifK: (g, p, c) => F.elifKepenek(g, p, { kat: c?.kat ?? 1 }), koylu: (g, p) => F.koylu(g, p),
   ismail2: (g, p) => F.erkek(g, p, { asker: 1, aba: '#5b6884', salvar: '#6a7488', bas: F.ciplakBas, corap: '#b98460', pabuc: '#5c3a34', sakal: null, biyik: '#4a3636' }),
-  musa: F.musa, huseyin: F.huseyin, artin: F.artin, artinY: F.artinY, cavusY: F.cavusY, fadime: F.fadime, emine: F.emine, hasan: F.hasan, elifSal: F.elifSal, sati: F.sati, salih: F.er(),
+  musa: F.musa, huseyin: F.huseyin, artin: F.artin, artinY: F.artinY, cavusY: F.cavusY, fadime: F.fadime, emine: F.emine, hasan: F.hasan, elifSal: F.elifSal, sati: F.sati, salih: F.er(), omer: F.omer, zeynep: F.zeynep, zeynepA: F.zeynepAna, boranAt: (g, p) => F.at(g, p, { binek: F.boranBin }), boranDoru: (g, p) => F.at(g, p, { don: 'doru', binek: F.boranBin }), dorucu: (g, p) => F.at(g, p, { don: 'doru', binek: F.nineOtur }),
 };
 export const OTUR = {
   boran: (g, p) => F.oturan(g, p, { ust: '#6d7f74', alt: '#454a5c', kase: 1, bas: mavi, yuz: by }), boranK: (g, p) => F.oturan(g, p, { ust: '#6d7f74', alt: '#454a5c', kepenek: 1, bas: mavi, yuz: by }),
@@ -58,6 +58,7 @@ export const OTUR = {
   sati: (g, p) => F.oturan(g, p, { kadin: 1, h: 1.02, etek: '#7d5a38', ust: '#7a3f34', z: 3, kusak: '#3a5470', yaglik: '#d8c096', oya: '#8e2c2a', yuz: { ten: '#bd8460' } }), elifSal: (g, p) => F.oturan(g, p, { kadin: 1, h: .68, etek: '#c0834c', ust: '#5a7355', z: 0, kusak: '#93403a' }),
   elifK: (g, p) => F.oturan(g, p, { kadin: 1, h: .68, etek: '#c0834c', ust: '#5a7355', z: 0, kusak: '#93403a', buyukKepenek: 1 }),
   elifUyur: (g, p) => F.oturan(g, { ...p, goz: 1 }, { kadin: 1, h: .68, etek: '#c0834c', ust: '#5a7355', z: 0, kusak: '#93403a', egik: .26 }),
+  omer: F.omerOtur, zeynep: F.zeynepOtur(), zeynepB: F.zeynepOtur({ bebek: 1 }), hatunBebek: (g, p) => F.oturan(g, p, { kadin: 1, etek: '#665272', ust: '#574a66', bebek: 1, sade: 1, yaglik: '#e9ddc8', oya: '#e9ddc8', yuz: { ten: '#b98867', kas: '#8d8078' }, egik: .13 }),
   artin: F.artinOtur, artinA: F.artinAtes, doneDoku: (g, p) => F.oturan(g, p, { kadin: 1, ust: '#3a5470', dokuma: 1, egik: .13 }), hatunSarili: (g, p) => { F.oturan(g, p, { kadin: 1, etek: '#665272', ust: '#574a66', sade: 1, yaglik: '#e9ddc8', oya: '#e9ddc8', yuz: { ten: '#b98867', kas: '#8d8078' }, egik: .08 }); },
   hatun: (g, p) => F.oturan(g, p, { kadin: 1, etek: '#665272', ust: '#574a66', dokuma: 1, sade: 1, yaglik: '#e9ddc8', oya: '#e9ddc8', yuz: { ten: '#b98867', kas: '#8d8078' }, egik: .13 }),
   yusuf: (g, p) => F.oturan(g, p, { ust: '#c9b793', alt: '#3f3f4a', kusak: '#3a5470', h: .94, kase: 1 }), ismail: (g, p) => F.oturan(g, p, { ust: '#5b6884', alt: '#6a7488', bas: F.ciplakBas, yuz: { biyik: '#4a3636' }, pabuc: '#a97452' }),

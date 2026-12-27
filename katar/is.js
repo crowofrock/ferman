@@ -124,3 +124,19 @@ export const dengele = t => durus({ egil: .3, on: .2 + .03 * Math.sin(t * 6), ac
 export const tufekDur = t => durus({ egil: .1, on: .04, ac: .8, h1: [17, -78 + .6 * Math.sin(t * 2)], h2: [36, -84] }, { esya: 'tufekE' });
 export const sicraGeri = t => durus(kareler(t, [[0, { egil: .1, on: .2, ac: .4, w1: 1, w2: 1, h1: [30, -84], h2: [26, -80] }], [.25, { egil: .7, on: .1 }], [.5, { egil: .05, on: -.35, h1: [36, -108], h2: [30, -100] }], [.95, { egil: 1, on: -.2, ac: 1.4, h1: [-16, -10], h2: [-10, -12] }], [2.2, { egil: 1, on: -.1 }], [2.9, { egil: .1, on: 0, w1: 0, w2: 0, ac: .3 }]]));
 export const diz = t => durus(kareler(t, [[0, { egil: 0, on: 0, ac: .3, w1: 0, w2: 0, h1: [36, -6], h2: [30, -5] }], [.35, { egil: 1, on: .7, ac: 1.2, w1: 1, w2: 1 }], [99, { egil: 1, on: .6 }]]));
+
+/* ================= altıncı gün ================= */
+// kazmak: kazma yukarıdan iner, saplanır, toprağı kendine çeker
+export const VUR6 = 5; export const kaz = u => { const a = u * VUR6 - Math.floor(u * VUR6), q = kareler(a, [[0, { egil: .5, on: .5, h1: [38, -26], h2: [30, -24], b: 2.2 }], [.18, { egil: .44, on: .34, h1: [30, -30], h2: [22, -28], b: 2.05 }], [.6, { egil: .06, on: -.16, h1: [6, -108], h2: [6, -98], b: -.5 }], [.68, { egil: .06, on: -.16, h1: [6, -108], h2: [6, -98], b: -.55 }], [.88, { egil: .52, on: .54, h1: [39, -25], h2: [31, -23], b: 2.25 }], [1, { egil: .5, on: .5, h1: [38, -26], h2: [30, -24], b: 2.2 }]]); return durus({ ...q, ac: 1.2 }, { kazma: q.b }); };
+// çadır ipine asılmak: iki el ipte, gövde geriye yatar, sonra el değiştirir
+export const ipCek = u => { const k = u * 6, w = k - Math.floor(k), r = Math.floor(k) % 2, q = kareler(w, [[0, { egil: .2, on: .02, a: [34, -78], b: [26, -72] }], [.55, { egil: .46, on: -.42, a: [16, -62], b: [22, -68] }], [.78, { egil: .4, on: -.34, a: [18, -64], b: [32, -78] }], [1, { egil: .2, on: .02, a: [26, -72], b: [34, -78] }]]); return durus({ ...q, ac: 1.5, h1: r ? q.b : q.a, h2: r ? q.a : q.b }); };
+export const gerTut = t => durus({ egil: .2 + .02 * Math.sin(t * 2), on: -.2 + .02 * Math.sin(t * 1.7), ac: 1.3, h1: [24, -72], h2: [18, -66] });
+// kırkmak: bir el koyunun sırtında, öbüründe kırklık; el boydan boya ilerler
+export const kirk = u => { const w = u * 9, a = w - Math.floor(w); return durus({ egil: .74, on: .46, ac: 1.1, h1: [24 + 26 * u + 3 * Math.sin(a * 6.283), -31 + 3 * Math.cos(a * 6.283)], h2: [36 + 14 * u, -40] }, { esya: 'kirklik' }); };
+// ot koparmak
+export const KOPAR = { al: .72, son: 1.5 }; export const kopar = t => durus(kareler(t, [[0, { egil: 0, on: 0, ac: .3, w1: 0, h1: [36, -8] }], [.5, { egil: .95, on: .62, ac: 1, w1: 1, h1: [37, -5] }], [KOPAR.al, { egil: .95, on: .6, h1: [36, -4] }], [.86, { egil: .9, on: .5, h1: [33, -16] }], [KOPAR.son, { egil: 0, on: 0, ac: 0, w1: 0, h1: [25, -62] }]]), { esya: t > KOPAR.al ? 'ot' : null });
+// çömelip helkeyi suya daldırmak, kaldırmak, taşımak
+export const DOLDUR = 2; export const doldur = t => durus(kareler(t, [[0, { egil: 0, on: 0, ac: .3, w1: 0, h1: [30, -40] }], [.55, { egil: .9, on: .6, ac: 1, w1: 1, h1: [42, -22] }], [1.15, { egil: .95, on: .62, h1: [44, -17] }], [DOLDUR, { egil: .06, on: -.08, ac: .4, h1: [16, -44], w1: 1 }]]), { esya: 'helke' });
+export const helkeTut = t => durus({ egil: .04, on: -.07 + .01 * Math.sin(t * 2), h1: [15 + Math.sin(t * 5) * .8, -44] }, { esya: 'helke' });
+// höllük: çömelip toprağı elemek, sinide ısıtmak
+export const ele = u => { const a = u * 40; return durus({ egil: .92, on: .4, ac: 1, h1: [36 + 4 * Math.sin(a), -30], h2: [29 + 4 * Math.sin(a), -29] }, { esya: 'kap' }); };

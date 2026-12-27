@@ -1,7 +1,7 @@
 // Bütün yazılar burada: [Türkçe, İngilizce]. Dil kuralı: günlük konuşma, düz cümle. Öğüt veren, süslü ya da devrik söz yok.
 let dil = 0, oba = 'Karaca'; export const dilNo = () => dil; export const dilSec = d => { dil = d ? 1 : 0; document.documentElement.lang = d ? 'en' : 'tr'; }; export const obaAdi = a => { oba = a; };
 const SAYI = [['yarım', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on', 'on bir', 'on iki', 'on üç', 'on dört'], ['half', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen']]; let unG = 8; export const unAyar = n => { unG = n; }; export const sayi = n => SAYI[dil][n] ?? n;
-export const c = p => (Array.isArray(p) ? p[dil] : p ?? '').replaceAll('{oba}', oba).replaceAll('{un}', sayi(unG));
+export const c = p => (Array.isArray(p) ? p[dil] : p ?? '').replaceAll('{oba}', oba).replaceAll('{un} days', unG === 1 ? 'one day' : '{un} days').replaceAll('{un}', sayi(unG));
 export const Y = {
   altBaslik: ['Göç Katarı', 'The Long Migration'], basla: ['Yeni oyun', 'New game'], surdur: ['Devam et', 'Continue'], obam: ['Obanın defteri', 'The oba’s ledger'], ayar: ['Ayarlar', 'Settings'], hakkinda: ['Oyun hakkında', 'About the game'],
   geri: ['Geri', 'Back'], tamam: ['Tamam', 'Done'], devam: ['Oyuna dön', 'Back to the game'], menu: ['Ana menü', 'Main menu'], bastan: ['Yeni oyun', 'New game'], bastanSor: ['Kayıtlı oyun silinecek. Yeni oyun başlatılsın mı?', 'Your saved game will be deleted. Start a new one?'], evet: ['Evet, başlat', 'Yes, start'], hayir: ['Vazgeç', 'Cancel'],

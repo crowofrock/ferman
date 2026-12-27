@@ -50,7 +50,7 @@ function katman(cv, q) {
   e.position.y = -(o.dy || 0); L.push({ e, hiz, off, es: o.es || 0, t });
 }
 // ad: [boyayan, en, sona bağlansın mı]
-const RESIM = { bulut: [M.bulut, 3400], tul: [M.tul, 3000], dag: [M.buyukDag, 3400], uzak: [M.uzakTepe, 3900], orta: [M.ortaTepe, 5000], yakin: [M.yakinSirt, M.YOL], on: [M.onPlan, 5600, 1], ova: [M.ovaOrta, 4200], kyer: [M.kislakYer, M.KIS], gark: [M.gecitArka, 3600], gyer: [M.gecitYer, M.GEC], dark: [M.dereArka, 3600], dyer: [M.dereYer, M.DER], karka: [M.koyArka, 4000], koyer: [M.koyYer, M.KOYW], ouzak: [M.ormanUzak, 3400], oark: [M.ormanArka, 4200], oyer: [M.ormanYer, M.ORM], oon: [M.ormanOn, 5600, 1], kvadi: [M.kayaVadi, 3600], kark: [M.kayaArka, 4000], kayer: [M.kayaYer, M.KAY], kaon: [M.kayaOn, 5600, 1] };
+const RESIM = { bulut: [M.bulut, 3400], tul: [M.tul, 3000], dag: [M.buyukDag, 3400], uzak: [M.uzakTepe, 3900], orta: [M.ortaTepe, 5000], yakin: [M.yakinSirt, M.YOL], on: [M.onPlan, 5600, 1], ova: [M.ovaOrta, 4200], kyer: [M.kislakYer, M.KIS], gark: [M.gecitArka, 3600], gyer: [M.gecitYer, M.GEC], dark: [M.dereArka, 3600], dyer: [M.dereYer, M.DER], karka: [M.koyArka, 4000], koyer: [M.koyYer, M.KOYW], ouzak: [M.ormanUzak, 3400], oark: [M.ormanArka, 4200], oyer: [M.ormanYer, M.ORM], oon: [M.ormanOn, 5600, 1], kvadi: [M.kayaVadi, 3600], kark: [M.kayaArka, 4000], kayer: [M.kayaYer, M.KAY], kaon: [M.kayaOn, 5600, 1], dzova: [M.duzOva, 4400], dzyer: [M.duzYer, M.DUZ] };
 const GOK = [['tul', .012, -2, { bulut: 1, es: 2.6, a: .8 }], ['bulut', .03, -1, { bulut: 1, es: 6.5 }]];
 const SAHNE = {
   yol: [...GOK, ['dag', .07, 1, { golge: .4, olcek: .8, sis: [.86, .87, .86, .55], dalga: 4, dy: 96 }], ['uzak', .16, 2, { golge: .55, sis: [.85, .88, .84, .6], dy: 48 }], ['orta', .36, 3, { golge: .75, sis: [.84, .88, .78, .36], dy: 26 }], ['yakin', 1, 4, { golge: .8 }], ['on', 1.55, 6, { golge: .4, salla: 5 }]],
@@ -59,6 +59,8 @@ const SAHNE = {
   dere: [...GOK, ['dag', .06, 1, { golge: .35, sis: [.84, .87, .88, .5], dalga: 4, dy: 40 }], ['dark', .4, 3, { golge: .5, sis: [.82, .87, .84, .42] }], ['dyer', 1, 4, { golge: .45 }], ['on', 1.6, 6, { golge: .3, salla: 5, dy: 128 }]],
   orman: [...GOK, ['ouzak', .16, 2, { golge: .2, sis: [.80, .86, .86, .6], dalga: 4 }], ['oark', .44, 3, { golge: .5, olcek: 1.6, sis: [.78, .85, .83, .34] }], ['oyer', 1, 4, { golge: .55, olcek: 2.2 }], ['oon', 1.5, 6, { golge: .2 }]],
   kaya: [...GOK, ['dag', .05, 1, { golge: .35, sis: [.84, .87, .9, .55], dalga: 4, dy: 10 }], ['kvadi', .14, 2, { golge: .6, sis: [.82, .87, .89, .5] }], ['kark', .4, 3, { golge: .4, sis: [.80, .85, .89, .42] }], ['kayer', 1, 4, { golge: .4, olcek: 1.4 }], ['kaon', 1.6, 6, { golge: .2 }]],
+  duz: [...GOK, ['dag', .04, 1, { golge: .35, sis: [.85, .88, .89, .62], dalga: 4, dy: 128 }], ['dzova', .26, 3, { golge: .75, sis: [.86, .88, .80, .34] }], ['dzyer', 1, 4, { golge: .7 }], ['on', 1.55, 6, { golge: .3, salla: 7, dy: 116 }]],
+  duzyol: [...GOK, ['dag', .04, 1, { golge: .35, sis: [.85, .88, .89, .62], dalga: 4, dy: 128 }], ['dzova', .26, 3, { golge: .75, sis: [.86, .88, .80, .34] }], ['kyer', 1, 4, { golge: .45 }], ['on', 1.55, 6, { golge: .3, salla: 7, dy: 116 }]],
   koy: [...GOK, ['dag', .05, 1, { golge: .35, sis: [.85, .88, .88, .62], dalga: 4, dy: 118 }], ['karka', .34, 3, { golge: .6, sis: [.85, .88, .8, .36] }], ['koyer', 1, 4, { golge: .45 }], ['on', 1.55, 6, { golge: .3, salla: 5, dy: 92 }]],
 };
 const YENI = new URLSearchParams(location.search).get('boya');
@@ -104,9 +106,11 @@ for (const [sira, par, g, alt, acr, fg] of [[2.6, .3, 1.25, 0, 0, .3], [3.6, .7,
 siE.push(levha(GEN, H, 4.7, `uniform float huz,kx; void main(){ vec2 p=vec2(v.x*${GEN}.,(1.-v.y)*${H}.); float x=p.x+kx*.8+p.y*.62; float b=N(vec2(x*.0011,.3+z*.0016)),c=N(vec2(x*.0047+.2,.7-z*.002)); float s=smoothstep(.47,.72,b*.66+c*.34)*smoothstep(-.1,.18,p.y/${H}.)*smoothstep(.86,.42,p.y/${H}.)*huz; s*=.75+.5*N(vec2(p.x*.0016+z*.01,p.y*.003-z*.012)); if(s<.004) discard; gl_FragColor=vec4(mix(gc,vec3(1.,.95,.8),.4)*s*.34,s*.05); }`, siU));
 /* ---- figür tuvali: yalnız insanların geçtiği şerit. Gölge, figürün kendi biçiminden düşer ---- */
 const FW = 2960, FO = 1.5, FH = 480, fyU = { value: 505 }; let fg, fT, fe, son = -9; let cizer = () => {}; const TB = new Float32Array(FW), tbT = new THREE.DataTexture(TB, FW / 2, 1, THREE.RGFormat, THREE.FloatType); tbT.minFilter = tbT.magFilter = THREE.NearestFilter;
+/* çadır yarı saydam çizilir, burada doldurulur: önünde duranların kenar ışığı böyle hesaplanır */
+const CDR = { value: 1 };
 function figurKat() {
   const c = document.createElement('canvas'); c.width = FW * FO; c.height = FH * FO; fg = c.getContext('2d'); fT = new THREE.CanvasTexture(c); fT.premultiplyAlpha = true; fT.generateMipmaps = false; fT.minFilter = THREE.LinearFilter;
-  fe = levha(FW, FH, 5, `uniform sampler2D tb; uniform vec2 px; uniform float sol,fy; float A(vec2 u){ return u.y<0.||u.y>1.?0.:texture2D(t,u).a; }
+  fe = levha(FW, FH, 5, `uniform sampler2D tb; uniform vec2 px; uniform float sol,fy,cdr; float A(vec2 u){ return u.y<0.||u.y>1.?0.:texture2D(t,u).a; }
       void main(){ vec2 p=vec2(sol+v.x*${FW}.,v.y*${FH}.); vec2 w=vec2(p.x,fy+${FH}.-p.y); vec2 d=vec2(N(p*.011+kayma),N(p*.012+.4-kayma))-.5; vec2 uv=v+d*2.6*px*${FO};
         // yere düşen gölge: güneşin yönüne ve yüksekliğine göre
         vec2 yq=texture2D(tb,vec2(v.x,.5)).rg; float yb=yq.r,dy=w.y-yb+2.,go=0.; if(dy>-3.&&dy<95.&&gun2.z>.01&&yq.g>.01){ float h=max(dy,0.)/gun2.y; vec2 su=vec2(v.x+h*gun2.x/${FW}.,1.-(yb+3.-h-fy)/${FH}.); vec2 y1=vec2((2.+h*.05)/${FW}.,0.); go=(A(su)+A(su+y1)+A(su-y1)+A(su+y1*2.)+A(su-y1*2.))*.2*smoothstep(240.,20.,h)*smoothstep(-2.,9.,dy)*gun2.z*yq.g; }
@@ -117,9 +121,9 @@ function figurKat() {
         vec3 r=en.a>.01?en.rgb/en.a:vec3(0.); r*=1.+(N(p*.02)-.5)*.12; float ga=step(.93,en.a);
         // kenar ışığı ve hacim: ışığa bakan yüz aydınlanır, arkası soğur
         vec2 iy=normalize(vec2(.8,.62)); vec2 ad=od.xy-vec2(w.x,w.y); float u=length(ad); vec2 ay2=vec2(ad.x,-ad.y+26.)/max(u,1.);
-        float ken=clamp(en.a-A(uv+iy*px*8.),0.,1.),arka=clamp(en.a-A(uv-iy*px*13.),0.,1.); vec3 at=ates(w,1.25); float ka=clamp(en.a-A(uv+ay2*px*11.),0.,1.);
+        float cg=1.+(1./cdr-1.)*1.1; float ken=clamp((en.a-A(uv+iy*px*8.))*cg,0.,1.),arka=clamp((en.a-A(uv-iy*px*13.))*cg,0.,1.); vec3 at=ates(w,1.25); float ka=clamp((en.a-A(uv+ay2*px*11.))*cg,0.,1.);
         vec3 c=bitir(r*(1.-arka*.34*vec3(1.1,.95,.7)),at*(.62+ka*1.35)); c+=r*(gc*gun2.z*1.05+vec3(.30,.38,.55)*ay.w)*ken+r*vec3(.13,.13,.15)*ay.w;
-        float em=smoothstep(.97,1.,r.r)*smoothstep(.62,.5,r.b); c=mix(c,r*1.05,em); float a=min(en.a,1.); vec3 gr=vec3(.10,.13,.26)*.55; float ga2=go*.52*(1.-a); gl_FragColor=vec4(c*a+gr*ga2,a+ga2); }`, { t: { value: fT }, tb: { value: tbT }, px: { value: new THREE.Vector2(1 / c.width, 1 / c.height) }, sol: { value: 0 }, fy: fyU });
+        float em=smoothstep(.97,1.,r.r)*smoothstep(.62,.5,r.b); c=mix(c,r*1.05,em); float a=min(en.a/cdr,1.); vec3 gr=vec3(.10,.13,.26)*.55; float ga2=go*.52*(1.-a); gl_FragColor=vec4(c*a+gr*ga2,a+ga2); }`, { t: { value: fT }, tb: { value: tbT }, px: { value: new THREE.Vector2(1 / c.width, 1 / c.height) }, sol: { value: 0 }, fy: fyU, cdr: CDR });
   fe.position.y = -505;
 }
 const gsB = new Map(), golgeSu = x => { x = Math.round(x); let v = gsB.get(x); if (v === undefined) { const a = Math.max(0, Math.min(1, M.derin(x + 30, 30) / 7)); gsB.set(x, v = 1 - a * a * (3 - 2 * a)); } return v; }; // gölge suya girince söner
@@ -172,6 +176,6 @@ export function kare(dt) {
   const sv = S.sis > .002 || siU.yog.value > .002 || S.huz > .002; for (const e of siE) e.visible = sv; if (sv) { const h = dt && S.karalt < .97 ? Math.min(1, dt * .8) : 1; siU.yog.value += (S.sis - siU.yog.value) * h; siU.huz.value += (S.huz - siU.huz.value) * h; siU.kx.value = S.kx; for (let i = 0; i < 7; i++) { const f = S.fen[i]; f ? siU.fn.value[i].set(f.x - S.kx, f.y, f.r || 190, f.g) : siU.fn.value[i].set(0, 0, 1, 0); } const a = S.acik, w = siU.ac.value; a ? w.set(a.x - S.kx, a.y, a.r, a.g ?? 1) : w.set(0, 0, 200, 0); }
   const o = S.od; atesE.visible = !!o && o.g > .02; if (o) { U.od.value.set(o.x, o.y - 30, 430 * (.7 + .3 * o.g), o.g * alev(S.t) * (1.12 - U.isik.value.y * .75)); atesE.position.set(o.x - S.kx - AW / 2, -(o.y - AH + 60), 0); atesE.material.uniforms.guc.value = o.g; } else U.od.value.w = 0;
   S.zoom += (S.zh * (S.zt || 1) - S.zoom) * (1 - Math.exp(-2.2 * dt)); kam.zoom = S.zoom; const w = S.GW / 2, h = (kam.top - kam.bottom) / 2, sx = w * (1 - 1 / S.zoom), sy = h * (1 - 1 / S.zoom), kl = (x, a) => Math.max(-a, Math.min(a, x)); kam.position.x = kl(S.zx - S.kx - w, sx); kam.position.y = kl(-S.zy + h - kam.top, sy); kam.updateProjectionMatrix(); kam.updateMatrixWorld();
-  for (const q of L) q.off.value = S.kx * q.hiz + S.t * q.es; suE.visible = GRUP === 'dere'; suAk(); suU.sx.value = S.kx; suU.kab.value = S.su || 0; suU.dlg.value = S.dalga ?? -99; ucU.uc.value = S.ucur ?? .9; ucU.kx.value = S.kx; uE.visible = GRUP === 'kaya'; ucurumCiz(); kuslar(); if (S.t - son > 1 / 30 || S.t < son || dt === 0) { son = S.t; figur(); } fe.position.x = fe.userData.sol - S.kx; ren.render(sah, kam);
+  for (const q of L) q.off.value = S.kx * q.hiz + S.t * q.es; suE.visible = GRUP === 'dere'; suAk(); suU.sx.value = S.kx; suU.kab.value = S.su || 0; suU.dlg.value = S.dalga ?? -99; ucU.uc.value = S.ucur ?? .9; ucU.kx.value = S.kx; uE.visible = GRUP === 'kaya'; ucurumCiz(); kuslar(); if (S.t - son > 1 / 30 || S.t < son || dt === 0) { son = S.t; figur(); CDR.value = S.cdr || 1; } fe.position.x = fe.userData.sol - S.kx; ren.render(sah, kam);
 }
 export async function hazirla(cz, ad, ilerleme) { cizer = cz; figurKat(); boyut(); addEventListener('resize', boyut); await sahneKur(ad, ilerleme); return { ren, sah, kam, L }; }
