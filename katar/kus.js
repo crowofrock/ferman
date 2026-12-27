@@ -7,6 +7,7 @@ export const kanat = (f, su = 0, A = .62) => { const a = dalga(f), b = dalga(f -
 // tur: kanat eni (kök, bilek, uç), bilek yeri, gövde; renkler: örtü, uçuş tüyü, gövde, koyu
 export const TUR = {
   turna: { en: [.31, .33, .17], bil: .46, kuy: -.40, gog: .30, r: .105, boyun: [[.30, .02], [.60, .035], [.80, .02]], gaga: .15, bacak: -.98, ort: '#b3b6c2', tuy: '#50505f', gov: '#a9adba', boy: '#4c4b58', bas: '#eee7dd' },
+  akbaba: { en: [.44, .50, .34], bil: .46, kuy: -.44, gog: .30, r: .13, boyun: [[.30, .02], [.44, .03]], gaga: .07, ort: '#7c6353', tuy: '#43363c', gov: '#6d5548', boy: '#c9b195', bas: '#dccbb2' },
   leylek: { en: [.33, .35, .19], bil: .46, kuy: -.36, gog: .30, r: .11, boyun: [[.30, .02], [.56, .03], [.72, .015]], gaga: .26, bacak: -.86, ort: '#f3ece0', tuy: '#37323f', gov: '#f3ece0', boy: '#f3ece0', bas: '#f3ece0', gagaR: '#c4553f', kuyR: '#efe6da' },
   serce: { en: [.58, .54, .20], bil: .40, kuy: -.86, gog: .40, r: .20, boyun: [[.36, .04], [.50, .08]], gaga: .12, ort: '#8a6a50', tuy: '#57434a', gov: '#a98c74', boy: '#8d6c55', bas: '#7b5a48' } };
 export function kus(g, x, y, s, tur, d, o = {}) { // psi: gidiş yönü (0 sağa), eps: aşağıdan bakış, yat: yana yatış

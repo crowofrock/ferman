@@ -102,3 +102,25 @@ export const YUK_BIRAK = { ver: .85, son: 1.6 }; export const yukBirak = ad => t
 export const kaldirEsek = u => { const w = u * 3, a = w - Math.floor(w), q = kareler(a, [[0, { egil: .28, on: .16, h1: [31, -48], h2: [26, -46] }], [.45, { egil: .22, on: -.3, h1: [20, -62], h2: [15, -58] }], [.75, { egil: .2, on: -.32, h1: [19, -64], h2: [14, -60] }], [1, { egil: .28, on: .16, h1: [31, -48], h2: [26, -46] }]]); return durus({ ...q, ac: 1.2 }); };
 export const fenerTut = t => durus({ on: .03, h1: [27, -78 + Math.sin(t * 1.4)] }, { esya: 'fener' });
 export const fenerKaldir = t => { const u = YUM(kes(t / .7)); return durus({ on: .05 + .06 * u, h1: [27 + 5 * u, -78 - 30 * u] }, { esya: 'fener' }); };
+
+/* ================= beşinci gün ================= */
+// rüzgârda kayaya yaslanmak: bir el kayada, öbürü eşeğin ipinde
+export const siper = t => durus({ egil: .34 + .02 * Math.sin(t * 7), on: -.1 + .015 * Math.sin(t * 5), ac: 1.15, h1: [19, -97 + Math.sin(t * 6)], h2: [-15, -62 + Math.sin(t * 8)] });
+export const siperOba = t => durus({ egil: .4 + .02 * Math.sin(t * 7), on: .16, ac: 1, h1: [19, -88], h2: [13, -84] });
+export const ipTut = f => durus({ on: .05 + .015 * Math.sin(12.566 * f), h2: [-14, -66], h1: [8, -70], w1: .0 });
+// taşı itmek: üç yüklenme. u 0..1
+export const itis = u => { const w = Math.min(2.999, u * 3), i = Math.floor(w), a = w - i; return (i + YUM(kes((a - .3) / .55))) / 3; };
+export const tasIt = u => { const a = u * 3 - Math.floor(u * 3), q = kareler(a, [[0, { egil: .62, on: .42, h1: [37, -26], h2: [33, -17] }], [.3, { egil: .56, on: .34, h1: [36, -27], h2: [32, -18] }], [.8, { egil: .52, on: .72, h1: [44, -24], h2: [39, -15] }], [1, { egil: .62, on: .42, h1: [37, -26], h2: [33, -17] }]]); return durus({ ...q, ac: 1.5 }); };
+// balta: dört vuruş. Balta geriden gelir, gövdede durur
+export const VUR4 = 4; export const baltaVur = u => { const a = u * VUR4 - Math.floor(u * VUR4), q = kareler(a, [[0, { egil: .22, on: .34, h1: [36, -44], h2: [30, -40], b: 1.75 }], [.14, { egil: .22, on: .34, h1: [36, -44], h2: [30, -40], b: 1.75 }], [.62, { egil: .04, on: -.2, h1: [2, -112], h2: [4, -104], b: -.7 }], [.72, { egil: .04, on: -.2, h1: [2, -112], h2: [4, -104], b: -.75 }], [.9, { egil: .24, on: .38, h1: [37, -42], h2: [31, -38], b: 1.8 }], [1, { egil: .22, on: .34, h1: [36, -44], h2: [30, -40], b: 1.75 }]]); return durus({ ...q, ac: 1.1 }, { balta: q.b }); };
+export const buda = t => { const a = (t * 1.5) % 1, k = a < .6 ? YUM(a / .6) : 1 - Math.pow((a - .6) / .4, 2); return durus({ egil: .55, on: .5, ac: 1.1, h1: [36 - 14 * k, -22 - 46 * k], h2: [30 - 12 * k, -20 - 42 * k] }, { balta: 1.9 - 1.9 * k }); };
+// ağacı itmek ve karşıdan çekmek
+export const agacIt = f => durus({ egil: .55 + .04 * Math.sin(12.566 * f), on: .56, ac: 1.2, h1: [42, -19], h2: [35, -17] });
+export const ucTut = t => durus({ egil: .8, on: .48 + .04 * Math.sin(t * 4), ac: 1.2, h1: [40, -13], h2: [33, -11] });
+export const ortKoy = u => { const a = u * 4 - Math.floor(u * 4); return durus({ ...kareler(a, [[0, { egil: .85, on: .5, h1: [28, -12], h2: [23, -10] }], [.35, { egil: .72, on: .3, h1: [30, -34], h2: [26, -30] }], [.7, { egil: .95, on: .62, h1: [46, -6], h2: [39, -5] }], [1, { egil: .85, on: .5, h1: [28, -12], h2: [23, -10] }]]), ac: 1.1 }); };
+// köprüyü çekmek: ağırlığını geriye verir
+export const kopruCek = u => { const a = u * 3 - Math.floor(u * 3); return durus({ ...kareler(a, [[0, { egil: .7, on: .34, h1: [38, -15], h2: [32, -13] }], [.35, { egil: .74, on: .2, h1: [36, -17], h2: [30, -15] }], [.8, { egil: .62, on: -.3, h1: [29, -27], h2: [24, -24] }], [1, { egil: .7, on: .34, h1: [38, -15], h2: [32, -13] }]]), ac: 1.4 }); };
+export const dengele = t => durus({ egil: .3, on: .2 + .03 * Math.sin(t * 6), ac: 1.3, h1: [7, -61], h2: [12, -64], w1: 1, w2: 1 });
+export const tufekDur = t => durus({ egil: .1, on: .04, ac: .8, h1: [17, -78 + .6 * Math.sin(t * 2)], h2: [36, -84] }, { esya: 'tufekE' });
+export const sicraGeri = t => durus(kareler(t, [[0, { egil: .1, on: .2, ac: .4, w1: 1, w2: 1, h1: [30, -84], h2: [26, -80] }], [.25, { egil: .7, on: .1 }], [.5, { egil: .05, on: -.35, h1: [36, -108], h2: [30, -100] }], [.95, { egil: 1, on: -.2, ac: 1.4, h1: [-16, -10], h2: [-10, -12] }], [2.2, { egil: 1, on: -.1 }], [2.9, { egil: .1, on: 0, w1: 0, w2: 0, ac: .3 }]]));
+export const diz = t => durus(kareler(t, [[0, { egil: 0, on: 0, ac: .3, w1: 0, w2: 0, h1: [36, -6], h2: [30, -5] }], [.35, { egil: 1, on: .7, ac: 1.2, w1: 1, w2: 1 }], [99, { egil: 1, on: .6 }]]));
