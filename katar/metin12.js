@@ -93,7 +93,7 @@ H.c8 = {
   ismail: [L('ismail', 'Bu sefer en arkada yürümem.', 'I’m not walking at the back this time.'), L(B, 'Anana kendim haber verdim.', 'I told your mother myself.'), L('ismail', 'Biliyorum.', 'I know.')],
   kopek: [AN('Köpek elini kokluyor.', 'The dog sniffs your hand.')],
   mestan: [L(M, 'Boran. Rüzgâr nereden geliyor?', 'Boran. Where’s the wind coming from?'), L(B, 'Esmiyor Mestan emmi.', 'There isn’t any, Uncle Mestan.'), L(M, 'İyi. Bu gece gözüm iyi görüyor.', 'Good. My eyes are fine tonight.')],
-  hatun: [L(N, 'Çorabın kuru mu?', 'Are your socks dry?'), L(B, 'Kuru nine.', 'They’re dry, Nine.'), L(N, 'Kilim bitti mi?', 'Is the kilim finished?'), L(B, 'Son sırada.', 'She’s on the last row.'), L(N, 'Acele etmesin.', 'She needn’t hurry.')],
+  hatun: [L(N, 'Çorabın kuru mu?', 'Are your socks dry?'), L(B, 'Kuru ana.', 'They’re dry, Mother.'), L(N, 'Kilim bitti mi?', 'Is the kilim finished?'), L(B, 'Son sırada.', 'She’s on the last row.'), L(N, 'Acele etmesin.', 'She needn’t hurry.')],
   yusuf: [L(U, 'Arka tamam emmi. Eksik yok.', 'The back is fine, uncle. None missing.'), L(B, 'Üşüyor musun?', 'Are you cold?'), L(U, 'Yok. Artık üşümüyorum.', 'No. Not any more.')],
   artin: [L(A, 'Eşeğin nalını yeniledim. Senin at da topallıyor, bakarım.', 'I’ve put new shoes on the donkey. Your horse is limping too. I’ll see to it.'), L(B, 'Yolda bakarsın usta.', 'You can do it on the way.')],
   sati: [L(Z, 'Bulgur var dediler, geldim.', 'They said there was bulgur, so I came.'), L(B, 'Var.', 'There is.')],
