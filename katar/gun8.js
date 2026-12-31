@@ -144,5 +144,5 @@ export default function gun8(X, G7) {
     esya() { const a = X.D.adim, D = b(); if (a === 'kalk') return cadirE(this.AX, 0); if (a === 'yanik') return [onde(), ...agilE(1), otlukE(1), ...evE(1, 0, 1), kapiE(1)]; if (a === 'su') return [onde(), olukE(), ...agilE(0), otlukE(0), ...evE(1, D.dam8 ?? 1)]; return []; },
     gorevYaz: () => X.D.adim === 'yanik' ? 'sf8_elif' : 'sf8' };
 
-  return { bol: { sabah8, su8, aksam8, gece8, safak8 }, etki: {}, sifir: () => { tozL = []; } };
+  return { bol: { sabah8, su8, aksam8, gece8, safak8 }, etki: {}, sifir: () => { tozL = []; }, yar: { kervan, yuru8, yed, yular, yusufS } };
 }

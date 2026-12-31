@@ -1,7 +1,7 @@
 // Tanıtım sayfası: dokumalar oyunun kendi dokuma kodundan çıkar
 import { kilim, baslik, kenar } from './katar/kilim.js';
 const $ = s => document.querySelector(s), kok = document.documentElement, AL = '#8e2c2a', MAVI = '#3a5470';
-const METIN = { tr: ['1865. Bir Avşar obası, yasaklanan yaylasına doğru gece yola çıkıyor. İlk sekiz gün tarayıcıda oynanıyor, ücretsiz.', 'Kopyalandı.', 'Ferman: Göç Katarı'], en: ['1865. A nomad camp sets out by night for pastures it has been banned from. The first eight days are free to play in the browser.', 'Copied.', 'Ferman: The Long Migration'] }, ADRES = 'https://crowofrock.github.io/ferman/';
+const METIN = { tr: ['1865. Bir Avşar obası, yasaklanan yaylasına doğru gece yola çıkıyor. İlk dokuz gün tarayıcıda oynanıyor, ücretsiz.', 'Kopyalandı.', 'Ferman: Göç Katarı'], en: ['1865. A nomad camp sets out by night for pastures it has been banned from. The first nine days are free to play in the browser.', 'Copied.', 'Ferman: The Long Migration'] }, ADRES = 'https://crowofrock.github.io/ferman/';
 let dil; const ayar = () => { try { return JSON.parse(localStorage.getItem('ferman-ayar') || '{}'); } catch { return {}; } };
 function sec(d, yaz) { dil = d; kok.lang = d; document.title = METIN[d][2]; document.querySelectorAll('.dil button').forEach(b => b.setAttribute('aria-pressed', b.dataset.dil === d)); $('#x').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(METIN[d][0])}&url=${encodeURIComponent(ADRES)}`; $('#oldu').textContent = ''; if (yaz) try { localStorage.setItem('ferman-ayar', JSON.stringify({ ...ayar(), dil: d === 'en' ? 1 : 0 })); } catch {} }
 const a = ayar().dil; sec(a === 1 ? 'en' : a === 0 ? 'tr' : (navigator.language || 'tr').startsWith('tr') ? 'tr' : 'en');
