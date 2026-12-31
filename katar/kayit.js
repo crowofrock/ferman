@@ -21,15 +21,20 @@ export function zeminler(hedef, konusma) { if (!C || C.state !== 'running') retu
 export function arada(ad, az, cok, g, o) { if (!L[ad] || !C) return; const t = C.currentTime; araN[ad] ??= t + az * Math.random(); if (t < araN[ad]) return; araN[ad] = t + az + Math.random() * (cok - az); cal(ad, g, o); }
 export const durum = () => ({ zemin: Object.fromEntries(Object.entries(zemin).map(([a, z]) => [a, +z.d.toFixed(3)])), acik: Object.values(TAMPON).filter(q => q.b).length, yok: Object.entries(TAMPON).filter(([, q]) => q.yok).map(q => q[0]) });
 /* ---- hangi bölümde ne duyulur ---- */
-const tabii = (o, D) => ({ ocak: .4 * (o.ates || 0), dere: Math.min(.55, .5 * (o.su || 0) * (1 + .6 * (o.kabar || 0))), circir: .13 * (o.gece || 0), kuslar: .12 * (1 - (o.gece || 0)), suru: o.suru ? .13 : 0, ruzgar: Math.min(.4, .5 * (o.esinti || 0)) });
+const tabii = (o, D) => ({ ocak: .34 * (o.ates || 0), dere: Math.min(.4, .32 * (o.su || 0) * (1 + .6 * (o.kabar || 0))), circir: .13 * (o.gece || 0), kuslar: .12 * (1 - (o.gece || 0)), suru: o.suru ? .13 : 0, ruzgar: Math.min(.4, .5 * (o.esinti || 0)) });
 const BOLUM = {
   ocak0: o => ({ ocak: .3 * (o.ates || .4), firtina: .06 }), dam0: (o, D) => ({ ruzgar: .16, ocak: .3 * (o.ates || 0) }),
   ates0: o => ({ ocak: .42 * (o.ates || 0), ruzgar: .08, dere: .3 * (o.su || 0) }), meydan0: () => ({ yagmur: .22, kalabalik: .16 }), ahir0: () => ({ ruzgar: .17, kagni: .05 }),
   at0: (o, D) => ({ kalabalik: D.adim === 'ip' ? 0 : .15, ruzgar: .08 }),
   kis0: (o, D) => D.adim === 'sabah' ? {} : ({ firtina: D.adim === 'kar' || D.adim === 'koy' ? .2 : .32, ocak: .26 * (o.ates || 0), cul: D.adim === 'cul' ? .3 : 0 }),
   gece0: () => ({ ruzgar: .14 }), kacis0: (o, D) => ({ ruzgar: .24, nefes: D.adim === 'tasi' ? .13 : 0 }),
+  // kış bölümleri: böcek ve kuş yok; dışarıda rüzgâr, içeride ocak ve duvarın ardındaki fırtına
+  ...Object.fromEntries(['dulda9', 'vergi9', 'kac9', 'kar9', 'gecit9'].map(b => [b, o => ({ ruzgar: .15 + Math.min(.2, .3 * (o.esinti || 0)), ocak: .36 * (o.ates || 0), suru: o.suru ? .09 : 0 })])),
+  ...Object.fromEntries(['dam9', 'aksam10', 'gece10', 'sabah10'].map(b => [b, o => ({ ocak: .36 * (o.ates || 0), firtina: .15 })])),
+  tipi10: o => ({ firtina: .3, ruzgar: .22, ocak: .2 * (o.ates || 0) }), kapi10: o => ({ ruzgar: .14, ocak: .3 * (o.ates || 0) }),
+  ...Object.fromEntries(['tezgah12', 'doku12'].map(b => [b, o => ({ ocak: .3 * (o.ates || .3), ruzgar: .04 })])),
   gecit: (o, D) => { const k = D.b.halilOldu ? .3 : 1; return { circir: .1 * k, ruzgar: (.07 + .4 * (o.esinti || 0)) * k, dere: .4 * (o.su || 0) * k }; },
 };
 export const zeminSec = (o, D) => D ? (BOLUM[D.bolum] || tabii)(o, D) : { kuslar: .07 };
 // ayak neye basıyor
-export const yer = D => ({ kis0: 'toprak', dam0: 'toprak', ocak0: 'toprak', gece0: 'kar', kacis0: 'kar', gecit: 'cakil', meydan0: 'camur', at0: 'toprak', ahir0: 'toprak', gun10: 'kar' })[D.bolum] || 'ot';
+export const yer = D => ({ kis0: 'toprak', dam0: 'toprak', ocak0: 'toprak', gece0: 'kar', kacis0: 'kar', gecit: 'cakil', meydan0: 'camur', at0: 'toprak', ahir0: 'toprak', kar9: 'kar', kac9: 'kar', tipi10: 'kar', kapi10: 'kar' })[D.bolum] || 'ot';
