@@ -45,3 +45,7 @@ ses.agla = () => kisaSes('triangle', [[.08, 480, .8], [.3, 620, 1], [.62, 430, 0
 
 // uçurumun dibi: uzaktan gelen boğuk vuruş ve yankısı. g ses düzeyi
 ses.uzakDus = (g = .1) => { ses.nal(g, 0); setTimeout(() => ses.nal(g * .7, 1), 90); setTimeout(() => ses.nal(g * .4, 0), 340); setTimeout(() => ses.nal(g * .22, 0), 720); };
+// tezgâh: kirkit tahta tahtaya iner, ip parmağın altında tınlar
+ses.kirkit = (g = .07) => { ses.nal(g); setTimeout(() => ses.nal(g * .55), 70); };
+ses.ip = k => ses.kaval?.([[k, .55]], .035);
+ses.makas = () => { for (let i = 0; i < 6; i++) setTimeout(() => ses.nal(.03, 1), i * 170); };

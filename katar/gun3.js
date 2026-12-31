@@ -23,7 +23,7 @@ export default function gun3(X) {
   // yanına varıp yüzünü ona dönmek: söz ancak ondan sonra başlar
   const yanas = async (can, taraf = X.boran.x < can.x ? -1 : 1, uz = 60) => { const B = X.boran; B.bakis = 0; can.bakis = taraf; X.anons = { can, taraf, yerinde: 1 }; await git(B, can.x + taraf * uz, { yon: -taraf, v: 130 }); return taraf; };
   const suru = () => b().suru ? (b().yusufDondu ? 12 : 10) : 13, ayikla = () => b().suru ? 0 : 1;
-  const serce = new Serceler(26), kuslar = (g, t) => { serce.ciz(g, t); leylekDurur(g, YUVA.x, yolY(EV.emine) - 252, t); leylekDoner(g, t, EV.cesme + 60, 330, 190, 26); };
+  const serce = new Serceler(26), kuslar = (g, t) => { serce.ciz(g, t); if (S.guz > .3) return; leylekDurur(g, YUVA.x, yolY(EV.emine) - 252, t); leylekDoner(g, t, EV.cesme + 60, 330, 190, 26); };
   const koySes = () => {};
   const tavuklar = g => { for (const [i, x, dy] of [[0, 3480, 2], [1, 3535, 16], [2, 4305, 6], [3, 4850, 12]]) tavuk(g, x, yolY(x) + dy, S.t, i); };
 
@@ -161,5 +161,5 @@ export default function gun3(X) {
     dekor(g) { X.cadir(g, AX - 380, 0, .35); const d = b(); for (const [x, w, z] of [[-190, 220, 1], [180, 230, 3]]) bas(g, 'serme3' + x + X.D.renk, AX + x, yolY(AX + x) + 11, w + 40, 30, w / 2 + 20, 12, k => F.serme(k, 0, 0, w, z)); if (d.asker === 'soyle' || d.asker === 'bilmem') for (let i = 0; i < 7; i++) { const x = AX - 1050 + i * 58 + (i * 53 % 29), y = yolY(x) - 150 - i * 6 + 3 * Math.sin(S.t * 2.9 + i * 1.9), l = g.createRadialGradient(x, y, 0, x, y, 24); l.addColorStop(0, 'rgba(255,214,120,.8)'); l.addColorStop(.3, 'rgba(255,170,80,.28)'); l.addColorStop(1, 'rgba(255,140,60,0)'); g.fillStyle = l; g.fillRect(x - 24, y - 24, 48, 48); } },
     ozel: {}, olay() {}, gorev: { otur: 'ak3', sondur: 'ak3_sondur' } };
 
-  return { bol: { tarla0, yol3, tarla, koyde, aksamustu, aksam3 }, etki: { unOlc() {}, yusufKoyun() { iz('yusuf', 2); } } };
+  return { bol: { tarla0, yol3, tarla, koyde, aksamustu, aksam3 }, yar: { duvarTam, duvarYarim, kuslar, tavuklar }, etki: { unOlc() {}, yusufKoyun() { iz('yusuf', 2); } } };
 }

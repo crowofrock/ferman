@@ -5,17 +5,18 @@ import { rng, hex } from './firca.js';
 import { turnalar } from './kus.js';
 const H = M.H, bek = () => new Promise(r => setTimeout(r)), GEN = 3000;
 // od: ateşin yeri ve gücü. gun: 0 şafak, .5 öğle, .9 gün batımı, 1 alaca, 1.2 gece
-export const S = { kx: 1000, GW: 1920, t: 0, gun: .35, zoom: 1, zh: 1, zx: 0, zy: 0, az: false, isk: 0, od: null, pus: 0, kus: -1, karalt: 0, su: 0, sis: 0, huz: 0, fen: [], acik: null };
+export const S = { kx: 1000, GW: 1920, t: 0, gun: .35, zoom: 1, zh: 1, zx: 0, zy: 0, az: false, isk: 0, od: null, pus: 0, kus: -1, karalt: 0, su: 0, sis: 0, huz: 0, kg: null, fen: [], acik: null };
 const ren = new THREE.WebGLRenderer({ canvas: document.querySelector('#resim'), antialias: false }); ren.outputColorSpace = THREE.LinearSRGBColorSpace;
 const sah = new THREE.Scene(), kam = new THREE.OrthographicCamera(0, 1920, 0, -H, -10, 10);
 const nz = (() => { const N = 256, d = new Uint8Array(N * N * 4), r = rng(3), per = (x, y, P, s) => { const h = (i, j) => { let q = Math.imul(((i % P) + P) % P + s, 374761393) + Math.imul(((j % P) + P) % P, 668265263) | 0; q = Math.imul(q ^ (q >>> 13), 1274126177); return ((q ^ (q >>> 16)) >>> 0) / 4294967296; }; const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); return h(i, j) * (1 - f) * (1 - g) + h(i + 1, j) * f * (1 - g) + h(i, j + 1) * (1 - f) * g + h(i + 1, j + 1) * f * g; };
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let s = 0, a = .5, P = 5; for (let o = 0; o < 4; o++) { s += a * per(x / N * P, y / N * P, P, o * 77); a *= .5; P *= 2; } const k = (y * N + x) * 4; d[k] = s / .94 * 255; d[k + 1] = r() * 255; /* keten dokusu */ d[k + 2] = 255 * (.5 + .2 * Math.sin(x * Math.PI / 2 + per(x / 8, y / 8, 32, 9)) * (y % 4 < 2 ? 1 : -1) + .3 * (per(x / 2, y / 2, 128, 5) - .5) + .3 * (per(x / 16, y / 2, 128, 7) - .5)); d[k + 3] = 255; }
   const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
-const v3 = () => ({ value: new THREE.Vector3() }), U = { n: { value: nz }, z: { value: 0 }, kayma: { value: 0 }, isik: v3(), ek: v3(), sisk: { value: 1 }, isk: { value: 0 }, od: { value: new THREE.Vector4(0, 0, 1, 0) }, g1: v3(), g2: v3(), g3: v3(), bs: v3(), bl: v3(), gc: v3(), gun: v3(), gun2: v3(), ay: { value: new THREE.Vector4() }, yil: { value: 0 }, pus: { value: 0 }, GW: { value: 1920 }, kar: { value: 0 } };
-const ortak = `varying vec2 v; uniform sampler2D t,n; uniform float z,kayma,sisk,isk,yil,pus,GW; uniform vec3 isik,ek,g1,g2,g3,bs,bl,gc,gun,gun2; uniform vec4 od,ay;
+const v3 = () => ({ value: new THREE.Vector3() }), U = { n: { value: nz }, z: { value: 0 }, kayma: { value: 0 }, isik: v3(), ek: v3(), sisk: { value: 1 }, isk: { value: 0 }, od: { value: new THREE.Vector4(0, 0, 1, 0) }, g1: v3(), g2: v3(), g3: v3(), bs: v3(), bl: v3(), gc: v3(), gun: v3(), gun2: v3(), ay: { value: new THREE.Vector4() }, yil: { value: 0 }, pus: { value: 0 }, GW: { value: 1920 }, kar: { value: 0 }, guz: { value: 0 }, kg: { value: new THREE.Vector4(0, 1, 0, 0) } };
+const ortak = `varying vec2 v; uniform sampler2D t,n; uniform float z,kayma,sisk,isk,yil,pus,GW,guz; uniform vec3 isik,ek,g1,g2,g3,bs,bl,gc,gun,gun2; uniform vec4 od,ay,kg;
   float N(vec2 p){ return texture2D(n,p).r; }
   vec3 bez(vec3 r){ vec3 b=texture2D(n,gl_FragCoord.xy/512.).rgb; float l=dot(r,vec3(.3,.59,.11)); r*=1.+(b.b-.5)*.16*(1.15-l); return r+(b.g-.5)*.02; }
-  vec3 ates(vec2 w,float ezik){ vec2 d=(w-od.xy)*vec2(1.,ezik); float q=dot(d,d)/(od.z*od.z); return vec3(1.55,.80,.33)*od.w/(1.+q*3.4)*smoothstep(3.2,.6,q); }
+  vec3 ates(vec2 w,float ezik){ vec2 d=(w-od.xy)*vec2(1.,ezik); float q=dot(d,d)/(od.z*od.z); return vec3(1.55,.80,.33)*od.w/(1.+q*3.4)*smoothstep(3.2,.6,q)+(kg.w>.001?vec3(1.08,.90,.66)*kg.w*smoothstep(kg.x-260.,kg.x+60.,w.x)*(1.-smoothstep(kg.y-60.,kg.y+260.,w.x))*exp(-pow((w.y-kg.z)/170.,2.)):vec3(0.)); }
+  vec3 guzle(vec3 r,vec2 p){ float y=clamp((r.g-max(r.r*.94,r.b))*5.,0.,1.)*guz, m=dot(r,vec3(.3,.59,.11)); vec3 a=mix(vec3(1.34,.98,.44),vec3(1.42,.76,.40),smoothstep(.42,.66,N(p*.0016+.31))); return mix(r,m*a*1.04+vec3(.03,.012,0.),y*(.62+.3*N(p*.004)))*mix(vec3(1.),vec3(1.05,.985,.90),guz*.7); } // yeşil sararır, gri kalır
   vec3 bitir(vec3 r,vec3 at){ float l=dot(r,vec3(.3,.59,.11)); r=mix(vec3(l),r,.96); return bez(r*(isik+at)+ek); }`;
 const vs = 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }';
 const harman = { transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
@@ -45,7 +46,7 @@ function katman(cv, q) {
         float h=N(vec2(p.x*.00026*k-z*.0046,p.y*.0011*k+.2))*.8+N(vec2(p.x*.0011*k-z*.017,p.y*.004*k))*.2;
         float s=smoothstep(.42,.62,h)*g*min(1.,isik.r*1.2); r=mix(r,r*vec3(.62,.74,.85)+vec3(.0,.01,.025),s); r*=1.+(1.-smoothstep(.34,.5,h))*g*.08;
         vec3 at=vec3(0.); if(yer>.5) at=ates(vec2(p.x,${H}.-p.y),2.3);
-        r=bitir(r,at); vec3 hv=mix(sis.rgb*isik,g3*.92,.55); r=mix(r,hv,clamp(sis.a*sisk*smoothstep(.62,.12,v.y+(N(p*.0012+z*.002)-.5)*.16),0.,.94));
+        if(guz>.01) r=guzle(r,p); r=bitir(r,at); vec3 hv=mix(sis.rgb*isik,g3*.92,.55); r=mix(r,hv,clamp(sis.a*sisk*smoothstep(.62,.12,v.y+(N(p*.0012+z*.002)-.5)*.16),0.,.94));
         gl_FragColor=vec4(r*c.a,c.a); }`, { t: { value: t }, off, w: { value: cv.width }, g: { value: o.golge || 0 }, k: { value: o.olcek || 1 }, sis: { value: new THREE.Vector4(...(o.sis || [.86, .84, .79, 0])) }, sal: { value: o.salla || 0 }, dal: { value: o.dalga ?? 3 }, yer: { value: hiz === 1 ? 1 : 0 } });
   e.position.y = -(o.dy || 0); L.push({ e, hiz, off, es: o.es || 0, t });
 }
@@ -178,9 +179,9 @@ export const ekran = (x, y) => { _v.set(x - S.kx, -y, 0).project(kam); return [(
 export const dunya = (px, py) => { _v.set(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2, 0).unproject(kam); return [_v.x + S.kx, -_v.y]; };
 export const alev = t => 1 + .07 * Math.sin(t * 12.2) + .05 * Math.sin(t * 7.3 + 1) + .06 * Math.sin(t * 19.7 + 2) * Math.sin(t * 1.7); // ışığın titremesi
 export function kare(dt) {
-  S.t += dt; U.z.value = S.t % 4000; if (!S.az) U.kayma.value = Math.floor(S.t * 6) * .137; isikla(); U.pus.value += (S.pus - U.pus.value) * Math.min(1, dt * .5 + (dt ? 0 : 1)); U.kar.value = S.karalt;
+  S.t += dt; U.z.value = S.t % 4000; if (!S.az) U.kayma.value = Math.floor(S.t * 6) * .137; isikla(); U.pus.value += (S.pus - U.pus.value) * Math.min(1, dt * .5 + (dt ? 0 : 1)); U.kar.value = S.karalt; U.guz.value = S.guz || 0;
   const sv = S.sis > .002 || siU.yog.value > .002 || S.huz > .002; for (const e of siE) e.visible = sv; if (sv) { const h = dt && S.karalt < .97 ? Math.min(1, dt * .8) : 1; siU.yog.value += (S.sis - siU.yog.value) * h; siU.huz.value += (S.huz - siU.huz.value) * h; siU.kx.value = S.kx; for (let i = 0; i < 7; i++) { const f = S.fen[i]; f ? siU.fn.value[i].set(f.x - S.kx, f.y, f.r || 190, f.g) : siU.fn.value[i].set(0, 0, 1, 0); } const a = S.acik, w = siU.ac.value; a ? w.set(a.x - S.kx, a.y, a.r, a.g ?? 1) : w.set(0, 0, 200, 0); }
-  const o = S.od; atesE.visible = !!o && o.g > .02; if (o) { U.od.value.set(o.x, o.y - 30, 430 * (.7 + .3 * o.g), o.g * alev(S.t) * (1.12 - U.isik.value.y * .75)); atesE.position.set(o.x - S.kx - AW / 2, -(o.y - AH + 60), 0); atesE.material.uniforms.guc.value = o.g; } else U.od.value.w = 0;
+  if (S.kg) U.kg.value.set(...S.kg); else U.kg.value.w = 0; const o = S.od; atesE.visible = !!o && o.g > .02; if (o) { U.od.value.set(o.x, o.y - 30, 430 * (.7 + .3 * o.g), o.g * alev(S.t) * (1.12 - U.isik.value.y * .75)); atesE.position.set(o.x - S.kx - AW / 2, -(o.y - AH + 60), 0); atesE.material.uniforms.guc.value = o.g; } else U.od.value.w = 0;
   S.zoom += (S.zh * (S.zt || 1) - S.zoom) * (1 - Math.exp(-2.2 * dt)); kam.zoom = S.zoom; const w = S.GW / 2, h = (kam.top - kam.bottom) / 2, sx = w * (1 - 1 / S.zoom), sy = h * (1 - 1 / S.zoom), kl = (x, a) => Math.max(-a, Math.min(a, x)); kam.position.x = kl(S.zx - S.kx - w, sx); kam.position.y = kl(-S.zy + h - kam.top, sy); kam.updateProjectionMatrix(); kam.updateMatrixWorld();
   for (const q of L) q.off.value = S.kx * q.hiz + S.t * q.es; suE.visible = GRUP === 'dere'; suAk(); suU.sx.value = S.kx; suU.kab.value = S.su || 0; suU.dlg.value = S.dalga ?? -99; ucU.uc.value = S.ucur ?? .9; ucU.kx.value = S.kx; uE.visible = GRUP === 'kaya'; ucurumCiz(); kuslar(); if (S.t - son > 1 / 30 || S.t < son || dt === 0) { son = S.t; figur(); CDR.value = S.cdr || 1; } fe.position.x = fe.userData.sol - S.kx; ren.render(sah, kam);
 }
